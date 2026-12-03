@@ -72,7 +72,8 @@
 </clipPath>
 </defs>
 <style>
-    /* Continuous 6.5-second milking & fill loading loop */
+  <![CDATA[
+    /* Continuous 6.5-second milking and fill loading loop */
     @keyframes milkFillRise {
       0% {
         transform: translateY(60px);
@@ -156,7 +157,7 @@
       75% { transform: scale(1.05, 0.9); }
     }
 
-    /* Milk Splash & Froth bubbling */
+    /* Milk Splash and Froth bubbling */
     @keyframes foamBoil {
       0%, 100% { transform: scaleY(1) translateY(0px); }
       50% { transform: scaleY(1.15) translateY(-1.5px); }
@@ -173,7 +174,7 @@
       50% { transform: rotate(18deg); }
     }
 
-    /* Cow head chewing & calm breathing */
+    /* Cow head chewing and calm breathing */
     @keyframes cowBreathe {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(3px) rotate(1.5deg); }
@@ -261,6 +262,7 @@
     .pulse-glow {
       animation: pulseSoft 2.5s ease-in-out infinite;
     }
+  ]]>
   </style>
 <!-- Ambient Dark Card Backdrop -->
 <rect fill="url(#hubGlow)" height="540" rx="36" width="540"></rect>
@@ -320,7 +322,7 @@
 <path d="M 112 238 C 96 242 88 252 82 265" fill="none" stroke="#10b981" stroke-linecap="round" stroke-width="2.5"></path>
 </g>
 </g>
-<!-- MILKMAN & STOOL -->
+<!-- MILKMAN AND STOOL -->
 <g filter="url(#softShadow)" id="milkman-figure">
 <ellipse cx="340" cy="326" fill="#b45309" rx="22" ry="5"></ellipse>
 <line stroke="#78350f" stroke-linecap="round" stroke-width="4.5" x1="326" x2="320" y1="328" y2="370"></line>

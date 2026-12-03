@@ -52,7 +52,7 @@
                         <div class="drawer-avatar">${(firstName[0] || 'U').toUpperCase()}</div>
                         <div class="drawer-user-meta">
                             <div class="drawer-user-name">Hi, ${firstName}</div>
-                            <div class="drawer-user-phone">${cleanPhone ? '+91 ' + cleanPhone : 'Milkman Member'}</div>
+                            <div class="drawer-user-phone">${cleanPhone ? '+91 ' + cleanPhone : 'WhatsApp Not Verified'}</div>
                         </div>
                     </div>
                     <button class="drawer-logout-btn" onclick="window.handleLogout ? window.handleLogout() : null">
@@ -86,6 +86,9 @@
                 } catch (e) {
                     setSubDisplay(false);
                 }
+            }
+            if (typeof window.checkPhoneVerificationPrompt === 'function') {
+                window.checkPhoneVerificationPrompt();
             }
         } else {
             if (authBtn) authBtn.style.display = 'block';
@@ -121,12 +124,14 @@
         if (user) {
             try {
                 const userData = JSON.parse(user);
-                const email = `${(userData.phone || '').replace(/\D/g, '')}@milkman.local`;
-                await fetch(API_BASE + '/api/custom/update-status', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, status: 'offline' })
-                });
+                if (userData.phone) {
+                    const email = `${(userData.phone || '').replace(/\D/g, '')}@milkman.local`;
+                    await fetch(API_BASE + '/api/custom/update-status', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, status: 'offline' })
+                    });
+                }
             } catch (e) { }
         }
 
@@ -136,6 +141,9 @@
         } catch (e) { }
         if (window.closeMobileNav) window.closeMobileNav();
         checkSession();
+        if (typeof window.checkPhoneVerificationPrompt === 'function') {
+            window.checkPhoneVerificationPrompt();
+        }
     };
 
     // Show/Hide Auth Modal

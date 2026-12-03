@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0066FF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <title>My Account & Orders — Milkman Dairy</title>
+    <meta name="description" content="Manage your Milkman Dairy profile, track current milk and dairy orders live, view invoices, reorder favourites, and access Trace Batch, Super Benefits & Subscriptions.">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=33">
+    <link rel="stylesheet" href="css/dev-custom-overrides.css">
+    <link rel="stylesheet" href="css/mobile-app-shell.css?v=1">
+    <style>
+        :root {
+            --acc-bg: #F8FAFC;
+            --acc-surface: #FFFFFF;
+            --acc-subtle: #F1F5F9;
+            --acc-border: #E2E8F0;
+            --acc-border-strong: #CBD5E1;
+            --acc-text: #0F172A;
+            --acc-text-2: #475569;
+            --acc-muted: #64748B;
+            --acc-blue: #0066FF;
+            --acc-blue-soft: #EFF6FF;
+            --acc-emerald: #059669;
+            --acc-emerald-soft: #ECFDF5;
+            --acc-emerald-border: #A7F3D0;
+            --acc-amber: #D97706;
+            --acc-amber-soft: #FFFBEB;
+            --acc-amber-border: #FDE68A;
+            --acc-rose: #E11D48;
+            --acc-rose-soft: #FFF1F2;
+            --acc-rose-border: #FECDD3;
+        }
+
+        body {
+            background: var(--acc-bg);
+            color: var(--acc-text);
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 86px;
+        }
+
+        .account-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 16px 20px 72px;
+        }
+
+        .acc-card {
+            background: var(--acc-surface);
+            border: 1px solid var(--acc-border);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Profile Hero */
+        .acc-hero {
+            padding: 26px 28px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%);
+            border: 1px solid #DBEAFE;
+        }
+
+        .acc-hero-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .acc-avatar-hero {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--acc-blue);
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.18);
+            background: #EFF6FF;
+            flex-shrink: 0;
+        }
+
+        .acc-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .acc-name {
+            margin: 0;
+            font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+            font-weight: 800;
+            color: var(--acc-text);
+            letter-spacing: -0.4px;
+        }
+
+        .acc-member-pill {
+            background: var(--acc-emerald-soft);
+            color: var(--acc-emerald);
+            border: 1px solid var(--acc-emerald-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .acc-meta-line {
+            margin: 5px 0 0;
+            color: var(--acc-text-2);
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .acc-addr-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: var(--acc-surface);
+            border: 1px solid var(--acc-border);
+            border-radius: 10px;
+            font-size: 0.84rem;
+            color: var(--acc-text-2);
+            font-weight: 600;
+        }
+
+        .acc-hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-acc-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--acc-blue);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
+        }
+        .btn-acc-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 102, 255, 0.32);
+        }
+
+        .btn-acc-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--acc-surface);
+            color: var(--acc-text);
+            border: 1px solid var(--acc-border-strong);
+            border-radius: 12px;
+            padding: 9px 16px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-acc-outline:hover {
+            background: var(--acc-subtle);
+            border-color: var(--acc-blue);
+        }
+
+        /* Quick Explore Pages Grid */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0 0 12px;
+        }
+        .section-heading h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--acc-text);
+        }
+
+        .pages-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .page-hub-tile {
+            background: var(--acc-surface);
+            border: 1px solid var(--acc-border);
+            border-radius: 16px;
+            padding: 16px;
+            text-decoration: none;
+            color: var(--acc-text);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .page-hub-tile:hover {
+            transform: translateY(-2px);
+            border-color: #93C5FD;
+            box-shadow: 0 10px 24px rgba(0, 102, 255, 0.08);
+        }
+        .hub-tile-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .hub-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: var(--acc-blue-soft);
+        }
+        .hub-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .hub-badge-green { background: var(--acc-emerald-soft); color: var(--acc-emerald); border: 1px solid var(--acc-emerald-border); }
+        .hub-badge-amber { background: var(--acc-amber-soft); color: var(--acc-amber); border: 1px solid var(--acc-amber-border); }
+        .hub-badge-blue { background: var(--acc-blue-soft); color: var(--acc-blue); border: 1px solid #BFDBFE; }
+        .hub-title {
+            font-weight: 800;
+            font-size: 0.96rem;
+            margin-top: 4px;
+        }
+        .hub-desc {
+            font-size: 0.78rem;
+            color: var(--acc-muted);
+            line-height: 1.35;
+        }
+
+        /* Active Subscription Strip */
+        .sub-summary-strip {
+            padding: 18px 22px;
+            margin-bottom: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
+            border: 1.5px solid var(--acc-emerald-border);
+        }
+
+        /* Orders Section */
+        .orders-toolbar {
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .order-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .order-tab-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--acc-border);
+            background: var(--acc-subtle);
+            color: var(--acc-text-2);
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .order-tab-btn.active {
+            background: #0F172A;
+            color: #FFFFFF;
+            border-color: #0F172A;
+        }
+
+        .orders-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .acc-input {
+            padding: 8px 12px;
+            border: 1.5px solid var(--acc-border-strong);
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-family: inherit;
+            color: var(--acc-text);
+            background: var(--acc-surface);
+            outline: none;
+        }
+        .acc-input:focus {
+            border-color: var(--acc-blue);
+        }
+
+        /* Current Orders Highlight Panel */
+        .current-orders-section {
+            margin-bottom: 26px;
+        }
+
+        .order-card {
+            background: var(--acc-surface);
+            border: 1px solid var(--acc-border);
+            border-radius: 18px;
+            padding: 20px 22px;
+            margin-bottom: 14px;
+            box-shadow: 0 3px 14px rgba(15, 23, 42, 0.03);
+        }
+        .order-card.is-active-order {
+            border: 1.5px solid #93C5FD;
+            box-shadow: 0 6px 22px rgba(0, 102, 255, 0.08);
+        }
+
+        .order-card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--acc-subtle);
+        }
+
+        .order-badges-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .st-pending { background: var(--acc-amber-soft); color: var(--acc-amber); border: 1px solid var(--acc-amber-border); }
+        .st-accepted { background: var(--acc-blue-soft); color: var(--acc-blue); border: 1px solid #BFDBFE; }
+        .st-ofd { background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; }
+        .st-delivered { background: var(--acc-emerald-soft); color: var(--acc-emerald); border: 1px solid var(--acc-emerald-border); }
+        .st-cancelled { background: var(--acc-rose-soft); color: var(--acc-rose); border: 1px solid var(--acc-rose-border); }
+
+        .pay-pill-paid { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+        .pay-pill-cod { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+
+        /* 4-Step Tracking Stepper */
+        .track-stepper {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+            padding: 12px;
+            background: var(--acc-bg);
+            border-radius: 14px;
+            border: 1px solid var(--acc-border);
+        }
+        .track-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            position: relative;
+        }
+        .track-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: #E2E8F0;
+            color: #64748B;
+        }
+        .track-step.done .track-dot {
+            background: #059669;
+            color: #FFFFFF;
+        }
+        .track-step.current .track-dot {
+            background: #0066FF;
+            color: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.18);
+        }
+        .track-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--acc-muted);
+        }
+        .track-step.done .track-label,
+        .track-step.current .track-label {
+            color: var(--acc-text);
+        }
+
+        .order-items-box {
+            background: var(--acc-bg);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .order-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--acc-border);
+        }
+
+        .order-btns-left {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-mini {
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--acc-border-strong);
+            background: var(--acc-surface);
+            color: var(--acc-text);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-mini:hover { background: var(--acc-subtle); border-color: var(--acc-blue); }
+        .btn-mini-reorder { background: var(--acc-blue); color: #fff; border-color: var(--acc-blue); }
+        .btn-mini-reorder:hover { background: #0052CC; }
+        .btn-mini-cancel { background: var(--acc-rose-soft); color: var(--acc-rose); border-color: var(--acc-rose-border); }
+        .btn-mini-cancel:hover { background: #FFE4E6; }
+
+        .prepaid-locked-note {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--acc-emerald);
+            background: var(--acc-emerald-soft);
+            border: 1px solid var(--acc-emerald-border);
+            padding: 5px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Simple Modals */
+        .acc-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9500;
+            padding: 16px;
+        }
+        .acc-modal-overlay.open {
+            display: flex;
+        }
+        .acc-modal-box {
+            background: #FFFFFF;
+            border-radius: 20px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+            position: relative;
+        }
+
+        @media (max-width: 680px) {
+            .account-shell { padding: 12px 14px 64px; }
+            .acc-hero { padding: 20px 18px; }
+            .track-stepper { gap: 4px; padding: 10px 6px; }
+            .track-label { font-size: 0.66rem; }
+        }
+
+        @media print {
+            nav, .acc-hero-actions, .pages-hub-grid, .orders-toolbar, .order-actions-row {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="page-account">
+    <!-- Account Header Navbar (Shows Profile + Logout + Hamburger Drawer) -->
+    <nav class="navbar">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px; cursor: pointer;" onclick="window.location.href='index.html'">
+            <img src="assets/logo.png" alt="Milkman" style="height: 48px; width: 48px; object-fit: contain;">
+            <span style="font-weight: 800; font-size: 1.4rem; color: var(--primary-color); letter-spacing: -0.5px;">Milkman</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html#home">Home</a>
+            <a href="index.html#products">Products</a>
+            <a href="index.html#cart" id="navCart">Cart <span id="cartCount" style="background: var(--primary-color); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">0</span></a>
+            <a href="subscription.html" id="navSubscription" style="color: #059669; font-weight: 700;">Subscription</a>
+            <a href="account.html" id="navOrders" style="display: none;">My Orders</a>
+            <div class="auth-buttons">
+                <button class="btn-signup" id="authBtn">Login / Sign Up</button>
+                <div id="userProfile" style="display: none;" class="user-profile">
+                    <span id="userNameDisplay"></span>
+                    <button id="logoutBtn" class="btn-login-outline">Logout</button>
+                </div>
+            </div>
+            <button id="headerCartBtn" class="header-cart-btn" aria-label="View Cart" onclick="window.location.href='index.html#cart'">
+                <span class="header-cart-icon">🛒</span>
+                <span id="headerCartBadge" class="header-cart-badge">0</span>
+            </button>
+            <button id="mobileMenuBtn" class="mobile-hamburger-btn" aria-label="Toggle Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Slide-out Navigation Drawer -->
+    <div id="mobileNavBackdrop" class="mobile-nav-backdrop"></div>
+    <aside id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Navigation Menu">
+        <div class="mobile-drawer-header">
+            <div class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="assets/logo.png" alt="Milkman" style="height: 38px; width: 38px; object-fit: contain;">
+                <span style="font-weight: 800; font-size: 1.25rem; color: var(--primary-color);">Milkman Menu</span>
+            </div>
+            <button id="closeMobileNavBtn" class="close-mobile-nav" aria-label="Close Menu">&times;</button>
+        </div>
+        <div id="drawerAccountSection" class="drawer-account-box"></div>
+        <div class="mobile-nav-links"></div>
+    </aside>
+
+    <!-- Main Account Content -->
+    <main class="account-shell">
+
+        <!-- Snapshot / Retry Alert Banner -->
+        <div id="accAlertBanner" style="display: none; background: #FFFBEB; border: 1.5px solid #FCD34D; color: #92400E; padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; font-weight: 600;">
+            <span id="accAlertBannerText">⚠️ Server connection issue.</span>
+            <button type="button" onclick="window.refreshAccountData(true)" style="background: #D97706; color: #fff; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;">🔄 Retry Now</button>
+        </div>
+
+        <!-- Guest Prompt (Only when logged out) -->
+        <section id="accGuestCard" class="acc-card" style="display: none; text-align: center; padding: 48px 24px; margin-bottom: 24px;">
+            <div id="guestAvatarPreview" class="acc-avatar-hero" style="margin: 0 auto 14px;"></div>
+            <h1 style="margin: 0 0 8px; font-size: 1.75rem; font-weight: 800;">Sign in to View Your Account</h1>
+            <p style="color: var(--acc-text-2); max-width: 480px; margin: 0 auto 20px; line-height: 1.55;">
+                Log in with your phone number to see your personalized anime avatar, track active orders, download invoices, and manage your milk subscriptions.
+            </p>
+            <button type="button" onclick="if(window.openLoginModal) window.openLoginModal();" class="btn-acc-primary" style="font-size: 0.96rem; padding: 12px 28px;">
+                Login / Sign Up with Phone
+            </button>
+        </section>
+
+        <!-- Logged-In Profile Hero -->
+        <section id="accProfileHero" class="acc-card acc-hero" style="display: none;">
+            <div class="acc-hero-left">
+                <div class="acc-avatar-hero" id="accHeroAvatar"></div>
+                <div>
+                    <div class="acc-name-row">
+                        <h1 class="acc-name" id="accHeroName">Milkman Member</h1>
+                        <span class="acc-member-pill" id="accSubPill">Verified Account</span>
+                    </div>
+                    <p class="acc-meta-line" id="accHeroContact">+91 —</p>
+                    <div class="acc-addr-pill" id="accHeroAddress">📍 Loading saved delivery address...</div>
+                </div>
+            </div>
+            <div class="acc-hero-actions">
+                <button type="button" onclick="window.refreshAccountData(true)" class="btn-acc-outline">🔄 Refresh</button>
+                <a href="subscription.html" class="btn-acc-primary">📒 Milk Passbook</a>
+                <button type="button" onclick="if(window.handleLogout) window.handleLogout();" class="btn-acc-outline" style="color: var(--acc-rose); border-color: var(--acc-rose-border);">Logout</button>
+            </div>
+        </section>
+
+        <!-- Active Subscription Quick Summary Strip -->
+        <section id="accSubStrip" class="acc-card sub-summary-strip" style="display: none;">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 800; color: var(--acc-emerald); text-transform: uppercase; letter-spacing: 0.5px;">Active Dairy Subscriptions</div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--acc-text); margin-top: 2px;" id="accSubStripTitle">Checking your milk plans...</div>
+                <div style="font-size: 0.86rem; color: var(--acc-text-2); margin-top: 2px;" id="accSubStripMeta"></div>
+            </div>
+            <a href="subscription.html" class="btn-acc-primary" style="background: var(--acc-emerald);">Open Subscription Dashboard &rarr;</a>
+        </section>
+
+        <!-- Quick Navigation Grid: Trace Batch, Benefits & All Other Pages -->
+        <section>
+            <div class="section-heading">
+                <h2>Explore Milkman Pages</h2>
+                <span style="font-size: 0.82rem; color: var(--acc-muted); font-weight: 600;">1-Tap access to all services</span>
+            </div>
+            <div class="pages-hub-grid">
+                <a href="trace.html" class="page-hub-tile">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #ECFDF5;">🔍</span>
+                        <span class="hub-badge hub-badge-green">LIVE VIDEO</span>
+                    </div>
+                    <div class="hub-title">Trace Batch</div>
+                    <div class="hub-desc">Watch real morning farm milking &amp; batch purity video</div>
+                </a>
+
+                <a href="benefits.html" class="page-hub-tile">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #FEF3C7;">⚡</span>
+                        <span class="hub-badge hub-badge-amber">A2 PURE</span>
+                    </div>
+                    <div class="hub-title">Super Benefits</div>
+                    <div class="hub-desc">Lab-tested raw A2 nutrition &amp; 30-day health study</div>
+                </a>
+
+                <a href="subscription.html" class="page-hub-tile">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #EFF6FF;">📒</span>
+                        <span class="hub-badge hub-badge-blue">KHATA</span>
+                    </div>
+                    <div class="hub-title">My Subscription</div>
+                    <div class="hub-desc">Daily milk ledger, bills, ZapUPI pay &amp; pause tomorrow</div>
+                </a>
+
+                <a href="index.html#plans" class="page-hub-tile">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #EEF2FF;">📋</span>
+                        <span class="hub-badge hub-badge-blue">PLANS</span>
+                    </div>
+                    <div class="hub-title">Monthly &amp; Regular Plans</div>
+                    <div class="hub-desc">Browse 30-day cow/buffalo plans or flexible Khata</div>
+                </a>
+
+                <a href="index.html#products" class="page-hub-tile">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #FCE7F3;">🥛</span>
+                    </div>
+                    <div class="hub-title">Dairy Products</div>
+                    <div class="hub-desc">Order Bilona Ghee, Paneer, Dahi, Butter &amp; fresh milk</div>
+                </a>
+
+                <a href="index.html#cart" class="page-hub-tile">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #F1F5F9;">🛒</span>
+                        <span class="hub-badge hub-badge-blue" id="hubCartCount">0 Items</span>
+                    </div>
+                    <div class="hub-title">Shopping Cart</div>
+                    <div class="hub-desc">Review items &amp; checkout with COD or Prepaid ZapUPI</div>
+                </a>
+
+                <div class="page-hub-tile" onclick="window.openFaqModal()" role="button" tabindex="0">
+                    <div class="hub-tile-top">
+                        <span class="hub-icon-box" style="background: #ECFDF5;">💬</span>
+                        <span class="hub-badge hub-badge-green">24/7</span>
+                    </div>
+                    <div class="hub-title">Help &amp; FAQs</div>
+                    <div class="hub-desc">Order queries, invoice help &amp; WhatsApp support</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current & Previous Orders Dashboard -->
+        <section id="orders" style="display: none;">
+            <div class="section-heading">
+                <h2>📦 My Orders &amp; Live Tracking</h2>
+                <button type="button" onclick="window.openFaqModal()" class="btn-acc-outline" style="padding: 6px 12px; font-size: 0.8rem;">💬 Support &amp; FAQs</button>
+            </div>
+
+            <!-- Current Active Orders Highlight -->
+            <div id="currentOrdersBlock" class="current-orders-section" style="display: none;">
+                <h3 style="font-size: 1rem; font-weight: 800; color: var(--acc-blue); margin: 0 0 10px; display: flex; align-items: center; gap: 6px;">
+                    <span>🛵</span> Current Active Orders (Live Status)
+                </h3>
+                <div id="currentOrdersList"></div>
+            </div>
+
+            <!-- Filter Toolbar -->
+            <div class="acc-card orders-toolbar">
+                <div class="order-tabs" id="orderFilterTabs">
+                    <button type="button" class="order-tab-btn active" data-tab="all">All (<span id="cntAll">0</span>)</button>
+                    <button type="button" class="order-tab-btn" data-tab="active">Active (<span id="cntActive">0</span>)</button>
+                    <button type="button" class="order-tab-btn" data-tab="delivered">Previous Delivered (<span id="cntDelivered">0</span>)</button>
+                    <button type="button" class="order-tab-btn" data-tab="cancelled">Cancelled (<span id="cntCancelled">0</span>)</button>
+                </div>
+                <div class="orders-controls">
+                    <input type="text" id="orderSearchInput" class="acc-input" placeholder="Search Order ID or product...">
+                    <select id="orderSortSelect" class="acc-input">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Value</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading / Error / List -->
+            <div id="ordersLoadingBox" class="acc-card" style="padding: 40px; text-align: center; color: var(--acc-muted);">
+                Loading your orders from server...
+            </div>
+            <div id="ordersErrorBox" class="acc-card" style="display: none; padding: 36px; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 8px;">⚠️</div>
+                <h3 style="margin: 0 0 6px;">Could Not Load Orders</h3>
+                <p id="ordersErrorText" style="color: var(--acc-text-2); margin: 0 0 16px;"></p>
+                <button type="button" onclick="window.refreshAccountData(true)" class="btn-acc-primary">🔄 Retry Orders</button>
+            </div>
+            <div id="ordersEmptyBox" class="acc-card" style="display: none; padding: 42px; text-align: center;">
+                <div style="font-size: 2.2rem; margin-bottom: 8px;">🥛</div>
+                <h3 style="margin: 0 0 6px;">No Matching Orders Found</h3>
+                <p style="color: var(--acc-text-2); margin: 0 0 18px;">Explore our farm fresh cow/buffalo milk &amp; dairy essentials to place your first order.</p>
+                <a href="index.html#products" class="btn-acc-primary">Browse Products</a>
+            </div>
+            <div id="previousOrdersList"></div>
+        </section>
+    </main>
+
+    <!-- Tax Invoice Modal -->
+    <div id="invoiceModal" class="acc-modal-overlay">
+        <div class="acc-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--acc-border); padding-bottom: 10px;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 800;">Milkman Dairy Tax Invoice</h3>
+                    <small style="color: var(--acc-muted);" id="invOrderMeta"></small>
+                </div>
+                <button type="button" onclick="document.getElementById('invoiceModal').classList.remove('open')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--acc-muted);">&times;</button>
+            </div>
+            <div id="invBodyHtml" style="font-size: 0.9rem; line-height: 1.55;"></div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px;">
+                <button type="button" onclick="window.print()" class="btn-acc-primary">🖨️ Print / Save PDF</button>
+                <button type="button" onclick="document.getElementById('invoiceModal').classList.remove('open')" class="btn-acc-outline">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Order Modal (COD PENDING Orders Only) -->
+    <div id="milkmanCancelModal" class="acc-modal-overlay">
+        <div class="acc-modal-box" style="max-width: 420px; text-align: center;">
+            <div style="font-size: 2.4rem; margin-bottom: 8px;">⚠️</div>
+            <h3 style="margin: 0 0 8px; font-weight: 800;">Cancel This COD Order?</h3>
+            <p id="cancelModalDesc" style="color: var(--acc-text-2); font-size: 0.9rem; margin: 0 0 20px;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button type="button" id="confirmCancelBtn" class="btn-acc-primary" style="background: var(--acc-rose); box-shadow: none;">Yes, Cancel Order</button>
+                <button type="button" onclick="document.getElementById('milkmanCancelModal').classList.remove('open')" class="btn-acc-outline">Keep Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ & 24/7 Support Modal -->
+    <div id="faqModal" class="acc-modal-overlay">
+        <div class="acc-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--acc-border); padding-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 800;">💬 Order Help &amp; FAQs</h3>
+                <button type="button" onclick="document.getElementById('faqModal').classList.remove('open')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--acc-muted);">&times;</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+                <div style="padding: 12px; background: var(--acc-bg); border-radius: 12px;">
+                    <strong>1. Can I cancel a Prepaid (ZapUPI) order?</strong>
+                    <p style="margin: 4px 0 0; color: var(--acc-text-2);">Prepaid orders immediately reserve farm-fresh stock and dispatch routes, so online cancellation is disabled. Contact WhatsApp support for urgent delivery changes.</p>
+                </div>
+                <div style="padding: 12px; background: var(--acc-bg); border-radius: 12px;">
+                    <strong>2. Can I cancel a Cash On Delivery (COD) order?</strong>
+                    <p style="margin: 4px 0 0; color: var(--acc-text-2);">Yes! While status is still <strong>PENDING</strong>, click "Cancel Order" directly from your order card.</p>
+                </div>
+                <div style="padding: 12px; background: var(--acc-bg); border-radius: 12px;">
+                    <strong>3. How do I verify batch purity?</strong>
+                    <p style="margin: 4px 0 0; color: var(--acc-text-2);">Open <a href="trace.html" style="color: var(--acc-blue); font-weight: 700;">Trace Batch Video</a> anytime to watch daily farm collection videos.</p>
+                </div>
+            </div>
+            <div style="margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end;">
+                <a href="https://wa.me/917696880795?text=Hi%20Milkman%20Team,%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener noreferrer" class="btn-acc-primary" style="background: var(--acc-emerald);">Chat on WhatsApp</a>
+                <button type="button" onclick="document.getElementById('faqModal').classList.remove('open')" class="btn-acc-outline">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Popup Modal (Rule 4 compatibility) -->
+    <div id="customPopupOverlay" class="custom-popup-overlay">
+        <div class="custom-popup-box">
+            <h3 id="customPopupTitle" class="custom-popup-title">Notice</h3>
+            <p id="customPopupMessage" class="custom-popup-message"></p>
+            <input id="customPopupInput" type="text" class="custom-popup-input" style="display: none;">
+            <div id="customPopupButtons" class="custom-popup-buttons"></div>
+        </div>
+    </div>
+
+    <!-- Login / OTP Auth Modal (Rule 4 compatibility) -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-content auth-card">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <div class="modal-header" style="text-align: center; margin-bottom: 18px;">
+                <img src="assets/logo.png" alt="Milkman" style="height: 54px; margin-bottom: 8px;">
+                <h2 style="margin: 0; font-size: 1.45rem;">Login / Sign Up</h2>
+                <p style="color: #64748B; font-size: 0.9rem; margin: 4px 0 0;">Instant WhatsApp OTP verification</p>
+            </div>
+            <div id="step-1">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="authName" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number (10 digits)</label>
+                    <input type="tel" id="authPhone" placeholder="e.g. 9876543210">
+                </div>
+                <button id="sendOtpBtn" class="btn-primary" style="width: 100%; margin-top: 8px;">Get OTP via WhatsApp</button>
+            </div>
+            <div id="step-2" style="display: none;">
+                <div class="form-group">
+                    <label>Enter 6-Digit WhatsApp OTP</label>
+                    <input type="text" id="authOtp" placeholder="Enter OTP">
+                </div>
+                <button id="verifyOtpBtn" class="btn-primary" style="width: 100%;">Verify &amp; Proceed</button>
+                <button id="backBtn" class="btn-login-outline" style="width: 100%; margin-top: 8px;">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts (Modular Architecture) -->
+    <script src="js/query-client.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/account-nav.js"></script>
+    <script src="js/subscriber-directory-auth.js"></script>
+    <script src="js/mobile-app-shell.js"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            let allOrders = [];
+            let activeTab = 'all';
+            let pendingCancelOrderId = null;
+
+            function getUser() {
+                try {
+                    const raw = localStorage.getItem('milkmanUser');
+                    return raw ? JSON.parse(raw) : null;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function syncCartWidgets() {
+                const cart = JSON.parse(localStorage.getItem('milkmanCart') || '[]');
+                const count = cart.reduce((sum, i) => sum + Number(i.quantity || i.qty || 1), 0);
+                const c1 = document.getElementById('cartCount');
+                const c2 = document.getElementById('headerCartBadge');
+                const c3 = document.getElementById('hubCartCount');
+                if (c1) c1.innerText = count;
+                if (c2) c2.innerText = count;
+                if (c3) c3.innerText = `${count} Item${count === 1 ? '' : 's'}`;
+            }
+
+            function renderProfileSection(user) {
+                const guestCard = document.getElementById('accGuestCard');
+                const hero = document.getElementById('accProfileHero');
+                const ordersSec = document.getElementById('orders');
+                const subStrip = document.getElementById('accSubStrip');
+
+                if (!user) {
+                    if (guestCard) guestCard.style.display = 'block';
+                    if (hero) hero.style.display = 'none';
+                    if (ordersSec) ordersSec.style.display = 'none';
+                    if (subStrip) subStrip.style.display = 'none';
+                    const gp = document.getElementById('guestAvatarPreview');
+                    if (gp && window.MilkmanAvatar) gp.innerHTML = window.MilkmanAvatar.svg('Milkman Guest', 88);
+                    return;
+                }
+
+                if (guestCard) guestCard.style.display = 'none';
+                if (hero) hero.style.display = 'flex';
+                if (ordersSec) ordersSec.style.display = 'block';
+
+                const displayName = user.name || 'Milkman Member';
+                const cleanPhone = String(user.phone || user.phoneNumber || '').replace(/\D/g, '').replace(/^91/, '');
+
+                const heroAvatar = document.getElementById('accHeroAvatar');
+                if (heroAvatar && window.MilkmanAvatar) {
+                    heroAvatar.innerHTML = window.MilkmanAvatar.svg(displayName, 88);
+                }
+                document.getElementById('accHeroName').innerText = displayName;
+                document.getElementById('accHeroContact').innerText =
+                    `${cleanPhone ? '+91 ' + cleanPhone : 'Verified Member'}${user.email ? ' • ' + user.email : ''}`;
+
+                const addrEl = document.getElementById('accHeroAddress');
+                if (user.deliveryArea && user.houseNo) {
+                    addrEl.innerText = `📍 ${user.houseNo}, ${user.deliveryArea}`;
+                } else if (user.email) {
+                    window.MilkmanAPI.fetchJson(`/api/custom/user-address?email=${encodeURIComponent(user.email)}`)
+                        .then(d => {
+                            if (d && d.hasSavedAddress && d.address) {
+                                addrEl.innerText = `📍 ${d.address.houseNo}, ${d.address.deliveryArea}${d.address.landmark ? ' (' + d.address.landmark + ')' : ''}`;
+                            } else {
+                                addrEl.innerText = '📍 Save delivery address on your next checkout';
+                            }
+                        })
+                        .catch(() => {
+                            addrEl.innerText = '📍 Delivery address ready at checkout';
+                        });
+                }
+            }
+
+            function renderSubscriptionStrip(user, force) {
+                const subStrip = document.getElementById('accSubStrip');
+                const subPill = document.getElementById('accSubPill');
+                if (!user || !subStrip) return;
+
+                window.MilkmanAPI.getSubscriptions({
+                    phone: user.phone || user.phoneNumber || '',
+                    userId: user.id || '',
+                    email: user.email || '',
+                    force
+                }).then(res => {
+                    const subs = (res && res.ok) ? (res.subscriptions || []) : (res && res.snapshot ? res.snapshot.subscriptions || [] : []);
+                    if (subs.length > 0) {
+                        subStrip.style.display = 'flex';
+                        if (subPill) subPill.innerText = `${subs.length} Active Plan${subs.length > 1 ? 's' : ''}`;
+                        const topSub = subs[0];
+                        document.getElementById('accSubStripTitle').innerText =
+                            `${subs.length} Active Subscription${subs.length > 1 ? 's' : ''} • Latest: ${topSub.planName}`;
+                        document.getElementById('accSubStripMeta').innerText =
+                            `${topSub.dailyQuantity || '1L'} Daily • Rate ₹${topSub.ratePerUnit || 56}/L • Due: ₹${topSub.pendingDue !== undefined ? topSub.pendingDue : 0}`;
+                    } else {
+                        subStrip.style.display = 'none';
+                        if (subPill) subPill.innerText = 'Verified Member';
+                    }
+                });
+            }
+
+            function formatOrderCard(o, isActiveCard = false) {
+                const st = String(o.status || 'PENDING').toUpperCase();
+                const payMode = String(o.paymentMode || 'COD').toUpperCase();
+                const payStatus = String(o.paymentStatus || (payMode === 'PREPAID' ? 'PAID' : 'COD')).toUpperCase();
+                const isPrepaid = payMode === 'PREPAID' || payStatus === 'PAID';
+
+                const statusClass =
+                    st === 'DELIVERED' ? 'st-delivered' :
+                    st === 'CANCELLED' ? 'st-cancelled' :
+                    st === 'OUT_FOR_DELIVERY' ? 'st-ofd' :
+                    (st === 'ACCEPTED' || st === 'CONFIRMED' || st === 'PROCESSING') ? 'st-accepted' : 'st-pending';
+
+                const createdMs = o.createdAt ? (o.createdAt > 1e11 ? o.createdAt : o.createdAt * 1000) : Date.now();
+                const dtLabel = new Date(createdMs).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+                const estStr = o.estimatedDelivery
+                    ? new Date(o.estimatedDelivery).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })
+                    : 'Scheduled Morning/Slot';
+
+                const items = Array.isArray(o.items) ? o.items : [];
+                const itemsHtml = items.length > 0
+                    ? items.map(it => `<div class="order-item-row"><span>${it.quantity} × ${it.productName}</span><strong>₹${Number(it.priceAtPurchase || 0) * Number(it.quantity || 1)}</strong></div>`).join('')
+                    : `<div class="order-item-row"><span>Milkman Dairy Order</span><strong>₹${o.totalAmount}</strong></div>`;
+
+                // 4-step live tracker for active orders
+                const stepIdx = st === 'DELIVERED' ? 4 : st === 'OUT_FOR_DELIVERY' ? 3 : (st === 'ACCEPTED' || st === 'CONFIRMED' || st === 'PROCESSING') ? 2 : 1;
+                const stepperHtml = isActiveCard ? `
+                    <div class="track-stepper">
+                        <div class="track-step ${stepIdx >= 1 ? (stepIdx === 1 ? 'current' : 'done') : ''}">
+                            <div class="track-dot">${stepIdx > 1 ? '✓' : '1'}</div>
+                            <div class="track-label">Order Placed</div>
+                        </div>
+                        <div class="track-step ${stepIdx >= 2 ? (stepIdx === 2 ? 'current' : 'done') : ''}">
+                            <div class="track-dot">${stepIdx > 2 ? '✓' : '2'}</div>
+                            <div class="track-label">Confirmed</div>
+                        </div>
+                        <div class="track-step ${stepIdx >= 3 ? (stepIdx === 3 ? 'current' : 'done') : ''}">
+                            <div class="track-dot">${stepIdx > 3 ? '✓' : '3'}</div>
+                            <div class="track-label">Out for Delivery</div>
+                        </div>
+                        <div class="track-step ${stepIdx >= 4 ? 'done' : ''}">
+                            <div class="track-dot">${stepIdx >= 4 ? '✓' : '4'}</div>
+                            <div class="track-label">Delivered</div>
+                        </div>
+                    </div>
+                ` : '';
+
+                const payBadge = isPrepaid
+                    ? `<span class="status-pill pay-pill-paid">✓ PAID (ZapUPI${o.utr ? ' • ' + o.utr : ''})</span>`
+                    : `<span class="status-pill pay-pill-cod">💵 COD (Cash on Delivery)</span>`;
+
+                // Strict Rule: Prepaid orders CANNOT be cancelled by customer
+                let cancelOrLockHtml = '';
+                if (st === 'PENDING' && !isPrepaid) {
+                    cancelOrLockHtml = `<button type="button" onclick="window.promptCancelOrder('${o.id}')" class="btn-mini btn-mini-cancel">✕ Cancel Order</button>`;
+                } else if (isPrepaid && st !== 'DELIVERED' && st !== 'CANCELLED') {
+                    cancelOrLockHtml = `<span class="prepaid-locked-note">🔒 Prepaid Order (Online cancel locked)</span>`;
+                }
+
+                return `
+                    <article class="order-card ${isActiveCard ? 'is-active-order' : ''}">
+                        <div class="order-card-head">
+                            <div>
+                                <div class="order-badges-wrap">
+                                    <strong style="font-size: 1.05rem;">Order #${String(o.id).slice(-6).toUpperCase()}</strong>
+                                    <span class="status-pill ${statusClass}">${st}</span>
+                                    ${payBadge}
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--acc-muted); margin-top: 5px;">
+                                    Placed: ${dtLabel} • Est. Delivery: <strong>${estStr}</strong>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.3rem; font-weight: 800; color: var(--acc-text);">₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}</div>
+                                <small style="color: var(--acc-muted);">${o.houseNo || ''}${o.deliveryArea ? ', ' + o.deliveryArea : ''}</small>
+                            </div>
+                        </div>
+
+                        ${stepperHtml}
+
+                        <div class="order-items-box">${itemsHtml}</div>
+
+                        <div class="order-actions-row">
+                            <div class="order-btns-left">
+                                <button type="button" onclick="window.openInvoiceModal('${o.id}')" class="btn-mini">🧾 Tax Invoice</button>
+                                <button type="button" onclick="window.reorderItems('${o.id}')" class="btn-mini btn-mini-reorder">🔄 Reorder</button>
+                                <a href="trace.html" class="btn-mini">🔍 Trace Batch</a>
+                            </div>
+                            <div>${cancelOrLockHtml}</div>
+                        </div>
+                    </article>
+                `;
+            }
+
+            function renderOrders() {
+                const isActive = (o) => ['PENDING', 'ACCEPTED', 'CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY'].includes(String(o.status || '').toUpperCase());
+                const activeOrders = allOrders.filter(isActive);
+
+                const curBlock = document.getElementById('currentOrdersBlock');
+                const curList = document.getElementById('currentOrdersList');
+                if (curBlock && curList) {
+                    if (activeOrders.length > 0) {
+                        curBlock.style.display = 'block';
+                        curList.innerHTML = activeOrders.map(o => formatOrderCard(o, true)).join('');
+                    } else {
+                        curBlock.style.display = 'none';
+                        curList.innerHTML = '';
+                    }
+                }
+
+                // Counts
+                document.getElementById('cntAll').innerText = allOrders.length;
+                document.getElementById('cntActive').innerText = activeOrders.length;
+                document.getElementById('cntDelivered').innerText = allOrders.filter(o => String(o.status).toUpperCase() === 'DELIVERED').length;
+                document.getElementById('cntCancelled').innerText = allOrders.filter(o => String(o.status).toUpperCase() === 'CANCELLED').length;
+
+                // Filter & Sort previous/history list
+                const query = (document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
+                const sortBy = document.getElementById('orderSortSelect')?.value || 'newest';
+
+                let list = allOrders.filter(o => {
+                    const st = String(o.status || '').toUpperCase();
+                    if (activeTab === 'active' && !isActive(o)) return false;
+                    if (activeTab === 'delivered' && st !== 'DELIVERED') return false;
+                    if (activeTab === 'cancelled' && st !== 'CANCELLED') return false;
+                    if (query) {
+                        const hay = `${o.id} ${(o.items || []).map(i => i.productName).join(' ')} ${o.deliveryArea || ''}`.toLowerCase();
+                        if (!hay.includes(query)) return false;
+                    }
+                    return true;
+                });
+
+                list.sort((a, b) => {
+                    if (sortBy === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
+                    if (sortBy === 'highest') return Number(b.totalAmount || 0) - Number(a.totalAmount || 0);
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+
+                const prevList = document.getElementById('previousOrdersList');
+                const emptyBox = document.getElementById('ordersEmptyBox');
+                if (list.length === 0) {
+                    prevList.innerHTML = '';
+                    emptyBox.style.display = 'block';
+                } else {
+                    emptyBox.style.display = 'none';
+                    prevList.innerHTML = list.map(o => formatOrderCard(o, isActive(o))).join('');
+                }
+            }
+
+            async function loadOrders(user, force = false) {
+                const loadBox = document.getElementById('ordersLoadingBox');
+                const errBox = document.getElementById('ordersErrorBox');
+                const emptyBox = document.getElementById('ordersEmptyBox');
+                const alertBanner = document.getElementById('accAlertBanner');
+                const alertText = document.getElementById('accAlertBannerText');
+
+                if (!allOrders.length) {
+                    loadBox.style.display = 'block';
+                    errBox.style.display = 'none';
+                    emptyBox.style.display = 'none';
+                }
+
+                const res = await window.MilkmanAPI.getOrderHistory({
+                    email: user.email || '',
+                    phone: user.phone || user.phoneNumber || '',
+                    userId: user.id || '',
+                    force,
+                    onBackgroundUpdate: (fresh) => {
+                        if (fresh && fresh.ok) {
+                            allOrders = fresh.orders || [];
+                            if (alertBanner) alertBanner.style.display = 'none';
+                            renderOrders();
+                        }
+                    }
+                });
+
+                loadBox.style.display = 'none';
+
+                if (res && res.ok) {
+                    errBox.style.display = 'none';
+                    if (alertBanner) alertBanner.style.display = 'none';
+                    allOrders = res.orders || [];
+                    renderOrders();
+                } else if (res && res.snapshot) {
+                    errBox.style.display = 'none';
+                    allOrders = res.snapshot;
+                    if (alertBanner && alertText) {
+                        alertText.innerText = `⚠️ Live sync interrupted (${res.error}). Showing saved orders.`;
+                        alertBanner.style.display = 'flex';
+                    }
+                    renderOrders();
+                } else {
+                    allOrders = [];
+                    document.getElementById('previousOrdersList').innerHTML = '';
+                    document.getElementById('currentOrdersBlock').style.display = 'none';
+                    document.getElementById('ordersErrorText').innerText = (res && res.error) || 'Failed to load orders.';
+                    errBox.style.display = 'block';
+                }
+            }
+
+            window.refreshAccountData = async function (force = false) {
+                syncCartWidgets();
+                const user = getUser();
+                renderProfileSection(user);
+                if (user) {
+                    renderSubscriptionStrip(user, force);
+                    await loadOrders(user, force);
+                }
+                if (window.MilkmanAvatar) window.MilkmanAvatar.refresh();
+            };
+
+            window.openInvoiceModal = function (orderId) {
+                const o = allOrders.find(x => x.id === orderId);
+                if (!o) return;
+                const user = getUser() || {};
+                const payMode = String(o.paymentMode || 'COD').toUpperCase();
+                const payStatus = String(o.paymentStatus || (payMode === 'PREPAID' ? 'PAID' : 'COD')).toUpperCase();
+                const items = Array.isArray(o.items) ? o.items : [];
+                document.getElementById('invOrderMeta').innerText = `Order #${String(o.id).slice(-6).toUpperCase()} • ${new Date(o.createdAt || Date.now()).toLocaleString('en-IN')}`;
+                document.getElementById('invBodyHtml').innerHTML = `
+                    <p><strong>Customer:</strong> ${user.name || 'Milkman Customer'} (${user.phone || ''})</p>
+                    <p><strong>Delivery Address:</strong> ${o.houseNo || ''}, ${o.deliveryArea || ''} ${o.landmark ? '(' + o.landmark + ')' : ''}</p>
+                    <p><strong>Payment Mode:</strong> ${payMode === 'PREPAID' ? 'Online ZapUPI (PREPAID)' : 'Cash On Delivery (COD)'} • <strong>Status:</strong> ${payStatus}${o.utr ? ' • UTR: ' + o.utr : ''}</p>
+                    <hr style="border:none;border-top:1px solid #E2E8F0;margin:12px 0;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead><tr style="text-align:left;border-bottom:1px solid #CBD5E1;"><th>Item</th><th>Qty</th><th style="text-align:right;">Total</th></tr></thead>
+                        <tbody>
+                            ${items.map(i => `<tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:6px 0;">${i.productName}</td><td>${i.quantity}</td><td style="text-align:right;">₹${Number(i.priceAtPurchase || 0) * Number(i.quantity || 1)}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                    <div style="text-align:right;margin-top:14px;font-size:1.15rem;font-weight:800;">Grand Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}</div>
+                `;
+                document.getElementById('invoiceModal').classList.add('open');
+            };
+
+            window.reorderItems = function (orderId) {
+                const o = allOrders.find(x => x.id === orderId);
+                if (!o || !Array.isArray(o.items) || o.items.length === 0) return;
+                const cart = JSON.parse(localStorage.getItem('milkmanCart') || '[]');
+                o.items.forEach(item => {
+                    const existing = cart.find(c => c.productId === item.productId);
+                    if (existing) {
+                        existing.quantity += Number(item.quantity || 1);
+                    } else {
+                        cart.push({
+                            productId: item.productId,
+                            productName: item.productName,
+                            price: Number(item.priceAtPurchase || 0),
+                            quantity: Number(item.quantity || 1)
+                        });
+                    }
+                });
+                localStorage.setItem('milkmanCart', JSON.stringify(cart));
+                window.location.href = 'index.html#cart';
+            };
+
+            window.promptCancelOrder = function (orderId) {
+                const o = allOrders.find(x => x.id === orderId);
+                if (!o) return;
+                const isPrepaid = String(o.paymentMode || '').toUpperCase() === 'PREPAID' || String(o.paymentStatus || '').toUpperCase() === 'PAID';
+                if (isPrepaid) {
+                    if (window.customAlert) window.customAlert('Locked', 'Prepaid orders cannot be cancelled online.');
+                    return;
+                }
+                pendingCancelOrderId = orderId;
+                document.getElementById('cancelModalDesc').innerText = `Order #${String(orderId).slice(-6).toUpperCase()} (₹${o.totalAmount} • COD) will be cancelled.`;
+                document.getElementById('milkmanCancelModal').classList.add('open');
+            };
+
+            window.openFaqModal = function () {
+                document.getElementById('faqModal').classList.add('open');
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.order-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.order-tab-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        activeTab = btn.dataset.tab || 'all';
+                        renderOrders();
+                    });
+                });
+
+                const searchEl = document.getElementById('orderSearchInput');
+                const sortEl = document.getElementById('orderSortSelect');
+                if (searchEl) searchEl.addEventListener('input', renderOrders);
+                if (sortEl) sortEl.addEventListener('change', renderOrders);
+
+                const confirmBtn = document.getElementById('confirmCancelBtn');
+                if (confirmBtn) {
+                    confirmBtn.addEventListener('click', async () => {
+                        if (!pendingCancelOrderId) return;
+                        const user = getUser();
+                        if (!user) return;
+                        confirmBtn.disabled = true;
+                        confirmBtn.innerText = 'Cancelling...';
+                        try {
+                            await window.MilkmanAPI.fetchJson('/api/orders/user-cancel', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    email: user.email || '',
+                                    phone: user.phone || user.phoneNumber || '',
+                                    userId: user.id || '',
+                                    orderId: pendingCancelOrderId
+                                })
+                            });
+                            document.getElementById('milkmanCancelModal').classList.remove('open');
+                            pendingCancelOrderId = null;
+                            await window.refreshAccountData(true);
+                        } catch (e) {
+                            alert(e.message || 'Could not cancel order');
+                        } finally {
+                            confirmBtn.disabled = false;
+                            confirmBtn.innerText = 'Yes, Cancel Order';
+                        }
+                    });
+                }
+
+                window.refreshAccountData(false);
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'milkmanUser' || e.key === 'milkmanCart') window.refreshAccountData(false);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

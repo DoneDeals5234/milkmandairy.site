@@ -1,0 +1,574 @@
+/* ==========================================================
+ * MILKMAN DAIRY - NATIVE MOBILE APP SHELL (mobile-app-shell.css)
+ * Strictly scoped to mobile viewports (<= 768px). Desktop view is 100% untouched.
+ * ========================================================== */
+
+/* Desktop safety: ensure injected mobile-only shells NEVER appear above 768px */
+@media (min-width: 769px) {
+    #milkmanBottomTabBar,
+    #milkmanFloatingCartBar,
+    #milkmanAppGreetingBanner,
+    #milkmanAppQuickChips {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --mm-nav-height: 62px;
+        --mm-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-padding-top: 72px;
+    }
+
+    body {
+        background-color: #F4F7FB !important;
+        padding-bottom: calc(78px + var(--mm-safe-bottom)) !important;
+        overscroll-behavior-y: contain;
+    }
+
+    /* Hide Visual Dev Editor floating trigger clutter on mobile screens */
+    #milkmanDevToggleBtn,
+    #mdev-launcher-pill,
+    #milkman-dev-editor-root {
+        display: none !important;
+    }
+
+    /* Bottom safe spacing for WhatsApp phone link floating pill above tab bar */
+    #milkmanVerifyFloatingPill {
+        bottom: calc(72px + var(--mm-safe-bottom)) !important;
+        z-index: 9992 !important;
+        font-size: 0.76rem !important;
+        padding: 8px 13px !important;
+    }
+    body.has-floating-cart #milkmanVerifyFloatingPill {
+        bottom: calc(134px + var(--mm-safe-bottom)) !important;
+    }
+
+    /* Compact Native App Top Bar (<= 62px) */
+    nav.navbar {
+        padding: 8px 14px !important;
+        min-height: 58px;
+        background: rgba(255, 255, 255, 0.96) !important;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid #E2E8F0 !important;
+        box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05) !important;
+    }
+
+    /* Compact header cart & profile on mobile since Bottom Bar gives quick access */
+    nav.navbar .header-cart-btn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        border-radius: 10px !important;
+    }
+
+    /* Native App Top Greeting Card (Home only) */
+    #milkmanAppGreetingBanner {
+        width: 100%;
+        background: linear-gradient(135deg, #0052CC 0%, #0066FF 58%, #0EA5E9 100%);
+        color: #FFFFFF;
+        border-radius: 18px;
+        padding: 13px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 10px 24px rgba(0, 102, 255, 0.22);
+        text-align: left;
+        box-sizing: border-box;
+        margin-bottom: 12px;
+        order: -3;
+    }
+    .mm-greet-title {
+        font-size: 1rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 0 0 2px 0;
+        color: #FFFFFF;
+    }
+    .mm-greet-sub {
+        font-size: 0.74rem;
+        opacity: 0.92;
+        font-weight: 500;
+        margin: 0;
+        color: #EFF6FF;
+    }
+    .mm-greet-btn {
+        background: #FFFFFF;
+        color: #0052CC;
+        border: none;
+        border-radius: 11px;
+        padding: 8px 12px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Compact App-Style Hero Layout on Home */
+    main.hero {
+        padding: 72px 14px 14px !important;
+        min-height: auto !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        text-align: left !important;
+        background: transparent !important;
+    }
+
+    /* Side-by-side mini hero container */
+    main.hero .hero-image-container {
+        order: -2 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 12px !important;
+        margin: 0 !important;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    main.hero .hero-image-container > div {
+        max-width: 100% !important;
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        text-align: left !important;
+    }
+    main.hero .hero-image-container img {
+        width: 102px !important;
+        height: 86px !important;
+        max-height: none !important;
+        border-radius: 13px !important;
+        border: 2px solid #EFF6FF !important;
+        margin-bottom: 0 !important;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1) !important;
+        flex-shrink: 0;
+        animation: none !important;
+    }
+    main.hero .hero-image-container h3 {
+        font-size: 0.94rem !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
+        line-height: 1.25 !important;
+        color: #0F172A !important;
+    }
+    main.hero .hero-image-container h3::after {
+        content: 'Before 7:00 AM • 100% Pure A2 & Buffalo Milk';
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #059669;
+        margin-top: 4px;
+    }
+
+    main.hero .hero-image-container::before {
+        display: none !important;
+    }
+
+    main.hero .hero-content {
+        order: 0 !important;
+        width: 100% !important;
+        margin-bottom: 0 !important;
+        padding: 14px !important;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 18px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        position: relative;
+        z-index: 1;
+    }
+    main.hero .hero-content h1 {
+        font-size: 1.48rem !important;
+        line-height: 1.15 !important;
+        margin-bottom: 6px !important;
+        letter-spacing: -0.4px !important;
+    }
+    main.hero .hero-content p {
+        font-size: 0.82rem !important;
+        line-height: 1.4 !important;
+        margin: 0 0 11px 0 !important;
+        color: #64748B !important;
+    }
+    main.hero .cta-group {
+        flex-direction: row !important;
+        gap: 8px !important;
+        padding: 0 !important;
+    }
+    main.hero .cta-group button {
+        flex: 1;
+        width: auto !important;
+        padding: 10px 12px !important;
+        font-size: 0.82rem !important;
+        border-radius: 12px !important;
+    }
+
+    /* Horizontal Quick Action Chips */
+    #milkmanAppQuickChips {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 2px 14px 4px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    #milkmanAppQuickChips::-webkit-scrollbar {
+        display: none;
+    }
+    .mm-quick-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #FFFFFF;
+        border: 1px solid #DCE5F2;
+        color: #334155;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .mm-quick-chip.is-primary {
+        background: #EFF6FF;
+        border-color: #93C5FD;
+        color: #0052CC;
+    }
+
+    /* App-Style Section Headers */
+    .plans-section,
+    .products-section {
+        padding: 16px 14px !important;
+    }
+    .plans-section .section-header,
+    .products-section .section-header {
+        text-align: left !important;
+        margin-bottom: 12px !important;
+    }
+    .plans-section .section-header h2,
+    .products-section .section-header h2 {
+        font-size: 1.25rem !important;
+        margin-bottom: 2px !important;
+    }
+    .plans-section .section-header p,
+    .products-section .section-header p {
+        font-size: 0.78rem !important;
+    }
+    .section-badge-pill {
+        font-size: 0.68rem !important;
+        padding: 4px 10px !important;
+        margin-bottom: 6px !important;
+    }
+
+    /* Compact Native App Plan Cards (convert tall ribbons to clean thumbnail-left rows) */
+    .plans-ribbon-layers {
+        gap: 10px !important;
+    }
+    .plan-horizontal-ribbon {
+        display: grid !important;
+        grid-template-columns: 82px minmax(0, 1fr) !important;
+        grid-template-rows: auto auto !important;
+        gap: 8px 11px !important;
+        padding: 11px !important;
+        border-radius: 18px !important;
+        min-height: 0 !important;
+        align-items: start !important;
+    }
+    .plan-horizontal-ribbon .plan-ribbon-visual {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 / 3 !important;
+        width: 82px !important;
+        height: 92px !important;
+        min-height: 0 !important;
+        border-radius: 13px !important;
+        overflow: hidden !important;
+    }
+    .plan-horizontal-ribbon .ribbon-corner-badge,
+    .plan-horizontal-ribbon .plan-ribbon-fade,
+    .plan-horizontal-ribbon .ribbon-desc,
+    .plan-horizontal-ribbon .ribbon-chips,
+    .plan-horizontal-ribbon .ribbon-agent-note {
+        display: none !important;
+    }
+    .plan-horizontal-ribbon .plan-ribbon-content {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 / 2 !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+    }
+    .plan-horizontal-ribbon .ribbon-top-badge {
+        padding: 2px 7px !important;
+        margin-bottom: 4px !important;
+        max-width: 100%;
+    }
+    .plan-horizontal-ribbon .ribbon-badge-text {
+        font-size: 0.62rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .plan-horizontal-ribbon .ribbon-title {
+        font-size: 0.94rem !important;
+        line-height: 1.22 !important;
+        margin: 0 !important;
+    }
+    .plan-horizontal-ribbon .plan-ribbon-action {
+        grid-column: 2 / 3 !important;
+        grid-row: 2 / 3 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .plan-horizontal-ribbon .ribbon-price-box {
+        align-items: flex-start !important;
+        text-align: left !important;
+        gap: 0 !important;
+        margin: 0 !important;
+    }
+    .plan-horizontal-ribbon .ribbon-liter-rate {
+        display: none !important;
+    }
+    .plan-horizontal-ribbon .ribbon-monthly-wrap {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0 !important;
+    }
+    .plan-horizontal-ribbon .monthly-amount {
+        font-size: 0.98rem !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+    }
+    .plan-horizontal-ribbon .monthly-duration {
+        font-size: 0.68rem !important;
+    }
+    .plan-horizontal-ribbon .btn-book-plan {
+        padding: 8px 12px !important;
+        font-size: 0.76rem !important;
+        border-radius: 10px !important;
+        width: auto !important;
+        min-height: 36px;
+        white-space: nowrap;
+    }
+
+    /* 2-Column Quick-Commerce Products Grid */
+    #productsGrid.products-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        padding: 0 !important;
+    }
+    #productsGrid .product-card {
+        padding: 9px !important;
+        border-radius: 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+        min-width: 0 !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+    }
+    #productsGrid .product-image {
+        height: 104px !important;
+        width: 100% !important;
+        border-radius: 11px !important;
+        object-fit: cover !important;
+        margin-bottom: 2px !important;
+    }
+    #productsGrid .card-multi-img-badge {
+        top: 13px !important;
+        left: 13px !important;
+        font-size: 0.62rem !important;
+        padding: 2px 6px !important;
+    }
+    #productsGrid .product-title {
+        font-size: 0.86rem !important;
+        line-height: 1.22 !important;
+        margin: 0 !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    #productsGrid .product-desc,
+    #productsGrid .product-features {
+        display: none !important;
+    }
+    #productsGrid .product-footer {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto !important;
+        gap: 2px 6px !important;
+        margin-top: auto !important;
+        padding-top: 4px !important;
+        align-items: center !important;
+    }
+    #productsGrid .product-price-new {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 / 2 !important;
+        font-size: 0.96rem !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
+    }
+    #productsGrid .product-unit-new {
+        grid-column: 1 / 2 !important;
+        grid-row: 2 / 3 !important;
+        font-size: 0.68rem !important;
+        margin: 0 !important;
+    }
+    #productsGrid .btn-add-cart-new {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 / 3 !important;
+        width: auto !important;
+        padding: 7px 11px !important;
+        font-size: 0.75rem !important;
+        border-radius: 10px !important;
+        gap: 4px !important;
+        min-height: 34px;
+    }
+    #productsGrid .btn-add-cart-new svg {
+        width: 14px !important;
+        height: 14px !important;
+    }
+
+    /* Floating Mini-Cart Bar above Bottom Tab Bar */
+    #milkmanFloatingCartBar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(var(--mm-nav-height) + var(--mm-safe-bottom) + 10px);
+        z-index: 9994;
+        background: linear-gradient(135deg, #0052CC 0%, #0066FF 100%);
+        color: #FFFFFF;
+        border-radius: 16px;
+        padding: 10px 14px;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 12px 28px rgba(0, 102, 255, 0.34);
+        animation: mmSlideUp 0.22s ease;
+    }
+    #milkmanFloatingCartBar.visible {
+        display: flex !important;
+    }
+    .mm-fcart-meta {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+    .mm-fcart-count {
+        font-size: 0.86rem;
+        font-weight: 800;
+    }
+    .mm-fcart-sub {
+        font-size: 0.68rem;
+        opacity: 0.9;
+    }
+    .mm-fcart-cta {
+        background: #FFFFFF;
+        color: #0052CC;
+        border: none;
+        border-radius: 10px;
+        padding: 7px 13px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* Fixed Native 5-Tab Bottom Navigation Bar */
+    #milkmanBottomTabBar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(var(--mm-nav-height) + var(--mm-safe-bottom));
+        padding: 6px 4px calc(6px + var(--mm-safe-bottom));
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1px solid #E2E8F0;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        z-index: 9995;
+        box-sizing: border-box;
+    }
+    .mm-tab-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        text-decoration: none;
+        color: #64748B;
+        font-size: 0.64rem;
+        font-weight: 700;
+        line-height: 1.1;
+        padding: 3px 0;
+        position: relative;
+        transition: color 0.15s ease, transform 0.12s ease;
+    }
+    .mm-tab-link:active {
+        transform: scale(0.93);
+    }
+    .mm-tab-icon-wrap {
+        width: 42px;
+        height: 26px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.18s ease;
+    }
+    .mm-tab-link .material-symbols-rounded {
+        font-size: 21px;
+        line-height: 1;
+    }
+    .mm-tab-link.active {
+        color: #0066FF;
+        font-weight: 800;
+    }
+    .mm-tab-link.active .mm-tab-icon-wrap {
+        background: #EFF6FF;
+    }
+
+    /* Dark theme adjustment for trace.html bottom nav */
+    body.page-trace #milkmanBottomTabBar,
+    body[data-page="trace"] #milkmanBottomTabBar {
+        background: rgba(26, 15, 10, 0.96);
+        border-top-color: rgba(229, 169, 103, 0.25);
+    }
+    body.page-trace .mm-tab-link {
+        color: #A89485;
+    }
+    body.page-trace .mm-tab-link.active {
+        color: #E5A967;
+    }
+
+    @keyframes mmSlideUp {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+}

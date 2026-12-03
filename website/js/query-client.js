@@ -1,7 +1,8 @@
 /**
  * TanStack Query Inspired Client-Side Cache & Data Management
- * Eliminates redundant database fetches, loading screens, and enables
- * optimistic UI updates and granular component-level re-rendering.
+ * Supports both object config: fetchQuery({ queryKey, queryFn, ... })
+ * and positional args: fetchQuery(queryKey, queryFn, options)
+ * Eliminates silent signature mismatches, redundant DB hits, and enables SWR.
  */
 class QueryClient {
     constructor() {
@@ -38,18 +39,53 @@ class QueryClient {
         }
     }
 
-    async fetchQuery({ queryKey, queryFn, staleTime = 60000, force = false }) {
+    _normalizeArgs(arg1, arg2, arg3) {
+        if (typeof arg1 === 'string') {
+            const opts = (arg3 && typeof arg3 === 'object') ? arg3 : {};
+            return {
+                queryKey: arg1,
+                queryFn: arg2,
+                staleTime: opts.staleTime !== undefined ? opts.staleTime : 60000,
+                force: !!opts.force,
+                backgroundRevalidate: opts.backgroundRevalidate !== undefined ? opts.backgroundRevalidate : false,
+                onBackgroundUpdate: typeof opts.onBackgroundUpdate === 'function' ? opts.onBackgroundUpdate : null
+            };
+        }
+        const cfg = (arg1 && typeof arg1 === 'object') ? arg1 : {};
+        return {
+            queryKey: cfg.queryKey,
+            queryFn: cfg.queryFn,
+            staleTime: cfg.staleTime !== undefined ? cfg.staleTime : 60000,
+            force: !!cfg.force,
+            backgroundRevalidate: cfg.backgroundRevalidate !== undefined ? cfg.backgroundRevalidate : false,
+            onBackgroundUpdate: typeof cfg.onBackgroundUpdate === 'function' ? cfg.onBackgroundUpdate : null
+        };
+    }
+
+    async fetchQuery(arg1, arg2, arg3) {
+        const { queryKey, queryFn, staleTime, force, backgroundRevalidate, onBackgroundUpdate } =
+            this._normalizeArgs(arg1, arg2, arg3);
+
+        if (!queryKey) {
+            throw new TypeError('[QueryClient] queryKey is required.');
+        }
+        if (typeof queryFn !== 'function') {
+            throw new TypeError(`[QueryClient] queryFn must be a function for key "${queryKey}".`);
+        }
+
         const cached = this.cache.get(queryKey);
         const isFresh = cached && (Date.now() - cached.timestamp < staleTime);
 
         if (!force && isFresh) {
+            if (backgroundRevalidate) {
+                this.revalidateInBackground(queryKey, queryFn, onBackgroundUpdate);
+            }
             return cached.data;
         }
 
-        // Stale-While-Revalidate: Return stale cached data immediately to keep UI fast & responsive,
-        // then fetch fresh data silently in background without showing any loading spinner!
+        // Stale-While-Revalidate: Return cached data fast, then silently update in background
         if (!force && cached) {
-            this.revalidateInBackground(queryKey, queryFn);
+            this.revalidateInBackground(queryKey, queryFn, onBackgroundUpdate);
             return cached.data;
         }
 
@@ -72,13 +108,16 @@ class QueryClient {
         return promise;
     }
 
-    async revalidateInBackground(queryKey, queryFn) {
-        if (this.inFlight.has(queryKey)) return;
+    async revalidateInBackground(queryKey, queryFn, onBackgroundUpdate) {
+        if (this.inFlight.has(queryKey) || typeof queryFn !== 'function') return;
         try {
             const data = await queryFn();
             const oldData = this.getQueryData(queryKey);
             if (JSON.stringify(data) !== JSON.stringify(oldData)) {
                 this.setQueryData(queryKey, data);
+                if (typeof onBackgroundUpdate === 'function') {
+                    try { onBackgroundUpdate(data); } catch (cbErr) { console.error(cbErr); }
+                }
             }
         } catch (e) {
             console.warn(`[QueryClient] Background revalidate error for ${queryKey}:`, e);

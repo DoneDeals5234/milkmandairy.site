@@ -1,12 +1,10 @@
 /**
- * ZapUPI & YouPI Gateway Integration Module - Milkman Dairy
- * Dual Integration: ZapUPI Cashier (Auto-detect) + Direct UPI Fallback
- * Merchant Key: zapf29d648a94ef3ba979e02108efc4b0ac
+ * ZapUPI Payment Gateway Integration Module - Milkman Dairy
+ * Unified Backend ZapUPI Integration (Keys managed securely server-side in .env)
  */
 
 (function () {
     const GATEWAY_CONFIG = {
-        zapKey: 'zapf29d648a94ef3ba979e02108efc4b0ac',
         fallbackVpa: 'vir523452@okhdfcbank',
         merchantName: 'Milkman Dairy Service',
         currency: 'INR'
@@ -16,6 +14,9 @@
     let zapPollingInterval = null;
     let currentAmount = 1;
     let currentTxnId = '';
+    let currentSubscriptionId = null;
+    let currentRemark = '';
+    let autoCloseOnVerify = false;
     let isPaymentVerified = false;
 
     function getApiBase() {
@@ -53,7 +54,7 @@
         const emptyState = document.getElementById('youpiTxnEmptyState');
         if (!tableBody) return;
 
-        fetch(getApiBase() + '/api/youpi/transactions')
+        fetch(getApiBase() + '/api/zapupi/transactions')
             .then(res => res.json())
             .then(data => {
                 const txns = data.transactions || [];
@@ -65,11 +66,21 @@
                 if (emptyState) emptyState.style.display = 'none';
 
                 tableBody.innerHTML = txns.map(t => {
-                    const isSuccess = t.status === 'SUCCESS' || t.status === 'Success';
-                    const badgeBg = isSuccess ? '#ecfdf5' : '#fef2f2';
-                    const badgeColor = isSuccess ? '#047857' : '#dc2626';
-                    const badgeBorder = isSuccess ? '#a7f3d0' : '#fecaca';
-                    const icon = isSuccess ? '✓' : '✕';
+                    const stUpper = String(t.status || '').toUpperCase();
+                    const isSuccess = stUpper === 'SUCCESS' || stUpper === 'COMPLETED';
+                    const isPending = stUpper === 'PENDING';
+                    const badgeBg = isSuccess ? '#ecfdf5' : (isPending ? '#fffbeb' : '#fef2f2');
+                    const badgeColor = isSuccess ? '#047857' : (isPending ? '#b45309' : '#dc2626');
+                    const badgeBorder = isSuccess ? '#a7f3d0' : (isPending ? '#fde68a' : '#fecaca');
+                    const icon = isSuccess ? '✓' : (isPending ? '⏳' : '✕');
+                    const reqAmt = parseFloat(t.requestedAmount || t.amount || 0);
+                    const sentAmt = t.paidAmount !== null && t.paidAmount !== undefined
+                        ? parseFloat(t.paidAmount)
+                        : (isSuccess ? parseFloat(t.amount || 0) : 0);
+                    const hasMismatch = isSuccess && reqAmt > 0 && Math.abs(sentAmt - reqAmt) >= 0.01;
+                    const amtHtml = isSuccess
+                        ? `<div style="color: #059669;">₹${sentAmt.toFixed(2)}</div>${hasMismatch ? `<div style="font-size: 0.68rem; color: #d97706; font-weight: 600;">Req: ₹${reqAmt.toFixed(2)}</div>` : ''}`
+                        : `<div style="color: ${isPending ? '#64748b' : '#dc2626'};">₹${sentAmt.toFixed(2)} sent</div>${reqAmt > 0 ? `<div style="font-size: 0.68rem; color: #64748b; font-weight: 500;">Order: ₹${reqAmt.toFixed(2)}</div>` : ''}`;
 
                     return `
                         <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;">
@@ -80,8 +91,8 @@
                                 <div>${t.customerName || 'Guest User'}</div>
                                 <div style="font-size: 0.72rem; color: #64748b; font-weight: 500;">${t.customerPhone || 'No Phone'}</div>
                             </td>
-                            <td style="padding: 10px 12px; font-size: 0.88rem; font-weight: 800; color: #059669; white-space: nowrap;">
-                                ₹${parseFloat(t.amount || 0).toFixed(2)}
+                            <td style="padding: 10px 12px; font-size: 0.88rem; font-weight: 800; white-space: nowrap;">
+                                ${amtHtml}
                             </td>
                             <td style="padding: 10px 12px; font-size: 0.78rem; font-family: monospace; color: #475569;">
                                 ${t.txnId || 'N/A'}
@@ -104,9 +115,42 @@
             });
     }
 
-    function openZapUPIModal(amount, customUser) {
-        currentAmount = parseFloat(amount) || 1;
+    function openZapUPIModal(amount, customUser, subscriptionId = null, extraOpts = {}) {
+        let amt = 1;
+        let userToUse = customUser;
+        let subId = subscriptionId;
+        let opts = extraOpts || {};
+
+        if (typeof amount === 'object' && amount !== null) {
+            amt = parseFloat(amount.amount) || 1;
+            subId = amount.subscriptionId || subscriptionId || null;
+            opts = {
+                remark: amount.remark || opts.remark || '',
+                autoCloseOnVerify: !!(amount.autoCloseOnVerify !== undefined ? amount.autoCloseOnVerify : opts.autoCloseOnVerify)
+            };
+            if (amount.phone || amount.name) {
+                userToUse = {
+                    phoneNumber: amount.phone,
+                    name: amount.name || 'Subscriber'
+                };
+            }
+            if (typeof amount.onSuccess === 'function') {
+                if (!window.MilkmanPay) window.MilkmanPay = {};
+                window.MilkmanPay._onSuccess = amount.onSuccess;
+            }
+            if (typeof amount.onCancel === 'function') {
+                if (!window.MilkmanPay) window.MilkmanPay = {};
+                window.MilkmanPay._onCancel = amount.onCancel;
+            }
+        } else {
+            amt = parseFloat(amount) || 1;
+        }
+
+        currentAmount = amt;
         currentTxnId = generateTxnId();
+        currentSubscriptionId = subId || null;
+        currentRemark = opts.remark || (currentSubscriptionId ? ('RegBill_' + currentSubscriptionId.slice(-6)) : 'MilkmanOrder');
+        autoCloseOnVerify = !!opts.autoCloseOnVerify;
         isPaymentVerified = false;
 
         const modal = document.getElementById('youpiTestModal');
@@ -121,7 +165,7 @@
         if (checkoutView) checkoutView.style.display = 'block';
         if (successView) successView.style.display = 'none';
 
-        const user = customUser || getLoggedInUser();
+        const user = userToUse || getLoggedInUser();
         const amtEl = document.getElementById('youpiModalAmount');
         const txnEl = document.getElementById('youpiModalTxnId');
         const vpaEl = document.getElementById('youpiModalVpa');
@@ -145,10 +189,11 @@
 
         // Display user notification notice
         if (userNotice) {
-            if (user && user.phoneNumber) {
+            const uPhone = user ? (user.phoneNumber || user.phone) : '';
+            if (uPhone) {
                 userNotice.innerHTML = `
                     <span style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">
-                        <span>💬</span> WhatsApp receipt will go to: <strong>${user.phoneNumber}</strong>
+                        <span>💬</span> WhatsApp receipt will go to: <strong>${uPhone}</strong>
                     </span>
                 `;
             } else {
@@ -217,9 +262,10 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 amount: amount,
-                customerMobile: user ? user.phoneNumber : '7696880795',
+                customerMobile: user ? (user.phoneNumber || user.phone) : '7696880795',
                 customerName: user ? (user.name || 'Valued Customer') : 'Guest Customer',
-                remark: 'MilkmanOrder'
+                remark: currentRemark || (currentSubscriptionId ? ('RegBill_' + currentSubscriptionId.slice(-6)) : 'MilkmanOrder'),
+                subscriptionId: currentSubscriptionId || undefined
             })
         })
             .then(res => res.json())
@@ -310,19 +356,38 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     orderId: orderId,
-                    customerPhone: user ? user.phoneNumber : '',
-                    customerName: user ? (user.name || 'Valued Customer') : 'Customer'
+                    customerPhone: user ? (user.phoneNumber || user.phone) : '',
+                    customerName: user ? (user.name || 'Valued Customer') : 'Customer',
+                    subscriptionId: currentSubscriptionId || undefined
                 })
             })
                 .then(res => res.json())
                 .then(data => {
                     const st = String(data.status || '').toUpperCase();
                     if (st === 'SUCCESS' || st === 'COMPLETED') {
+                        const actualPaid = parseFloat(data.paidAmount || data.amount || currentAmount);
+                        if (!isNaN(actualPaid) && actualPaid > 0) {
+                            currentAmount = actualPaid;
+                            const amtEl = document.getElementById('youpiModalAmount');
+                            if (amtEl) amtEl.textContent = `₹${currentAmount.toFixed(2)}`;
+                        }
                         isPaymentVerified = true;
                         clearInterval(zapPollingInterval);
                         if (timerInterval) clearInterval(timerInterval);
                         loadTransactions();
                         showSuccessCelebrationScreen(data.utr || 'ZAP_AUTO', user);
+                    } else if (st === 'FAILED' || st === 'FAILURE' || st === 'DECLINED') {
+                        clearInterval(zapPollingInterval);
+                        zapPollingInterval = null;
+                        loadTransactions();
+                        const statusEl = document.getElementById('youpiUtrStatus');
+                        if (statusEl) {
+                            statusEl.style.display = 'block';
+                            statusEl.style.background = '#fef2f2';
+                            statusEl.style.color = '#dc2626';
+                            statusEl.style.border = '1px solid #fecaca';
+                            statusEl.innerHTML = `❌ ZapUPI Payment Failed (₹0.00 sent${data.failureReason ? ` — ${data.failureReason}` : ''}). Kripya dubara try karein.`;
+                        }
                     }
                 })
                 .catch(err => console.error('ZapUPI status poll error:', err));
@@ -444,12 +509,13 @@
             if (successAmt) successAmt.textContent = `₹${currentAmount.toFixed(2)}`;
             if (successTxn) successTxn.textContent = currentTxnId;
             if (successUtr) successUtr.textContent = utr;
+            const uPhone = user ? (user.phoneNumber || user.phone || '') : '';
             if (successCustomer) {
-                successCustomer.textContent = user ? `${user.name || 'Valued Customer'} (${user.phoneNumber || 'Verified'})` : 'Guest Customer';
+                successCustomer.textContent = user ? `${user.name || 'Valued Customer'} (${uPhone || 'Verified'})` : 'Guest Customer';
             }
             if (successNotice) {
-                if (user && user.phoneNumber) {
-                    successNotice.innerHTML = `📲 Official confirmation WhatsApp sent to <strong>${user.phoneNumber}</strong>!`;
+                if (uPhone) {
+                    successNotice.innerHTML = `📲 Official confirmation WhatsApp sent to <strong>${uPhone}</strong>!`;
                 } else {
                     successNotice.innerHTML = `📲 Admin WhatsApp alert dispatched to Owner (7696880795)!`;
                 }
@@ -466,6 +532,10 @@
                 } catch (cbErr) {
                     console.error('MilkmanPay._onSuccess error:', cbErr);
                 }
+            }
+
+            if (autoCloseOnVerify) {
+                setTimeout(() => closePaymentModal(false), 900);
             }
         }
     }
@@ -503,8 +573,9 @@
             amount: currentAmount,
             txnId: currentTxnId,
             utr: utr,
-            customerPhone: user ? user.phoneNumber : '',
-            customerName: user ? (user.name || 'Valued Customer') : 'Guest Customer'
+            customerPhone: user ? (user.phoneNumber || user.phone) : '',
+            customerName: user ? (user.name || 'Valued Customer') : 'Guest Customer',
+            subscriptionId: currentSubscriptionId || undefined
         };
 
         fetch(getApiBase() + '/api/youpi/notify', {
@@ -512,8 +583,14 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         })
-            .then(res => res.json())
-            .then(data => {
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok || !data || data.success !== true) {
+                    throw new Error((data && (data.error || data.message)) || 'UTR verification failed on server.');
+                }
+                return data;
+            })
+            .then(() => {
                 isPaymentVerified = true;
                 if (timerInterval) clearInterval(timerInterval);
                 if (zapPollingInterval) clearInterval(zapPollingInterval);
@@ -522,11 +599,16 @@
             })
             .catch(err => {
                 console.error('Verification notify error:', err);
-                isPaymentVerified = true;
-                if (timerInterval) clearInterval(timerInterval);
-                if (zapPollingInterval) clearInterval(zapPollingInterval);
-                loadTransactions();
-                showSuccessCelebrationScreen(utr, user);
+                isPaymentVerified = false;
+                if (verifyBtn) {
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerText = 'Verify';
+                }
+                statusEl.style.display = 'block';
+                statusEl.style.background = '#fef2f2';
+                statusEl.style.color = '#dc2626';
+                statusEl.style.border = '1px solid #fecaca';
+                statusEl.innerHTML = `❌ ${err.message || 'Verification failed. Please check your 12-digit UTR & try again.'}`;
             });
     }
 
@@ -558,10 +640,17 @@
         open: function (options) {
             let amt = 1;
             let customUser = null;
+            let subId = null;
+            let extraOpts = {};
             if (typeof options === 'number') {
                 amt = options;
             } else if (typeof options === 'object' && options !== null) {
                 amt = parseFloat(options.amount) || 1;
+                subId = options.subscriptionId || null;
+                extraOpts = {
+                    remark: options.remark || '',
+                    autoCloseOnVerify: !!options.autoCloseOnVerify
+                };
                 if (options.phone || options.name) {
                     customUser = {
                         phoneNumber: options.phone,
@@ -571,7 +660,7 @@
                 window.MilkmanPay._onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : null;
                 window.MilkmanPay._onCancel = typeof options.onCancel === 'function' ? options.onCancel : null;
             }
-            openZapUPIModal(amt, customUser);
+            openZapUPIModal(amt, customUser, subId, extraOpts);
         },
         close: function () {
             closePaymentModal(true);
@@ -585,15 +674,25 @@
         }
     };
 
-    window.YouPITest = {
+    // Public API — ZapUPI Payment Gateway
+    window.MilkmanPay = {
         open: openZapUPIModal,
         close: closePaymentModal,
         cancelPayment: cancelPayment,
         verifyUtr: verifyUtr,
         copyVpa: copyVpa,
         loadTransactions: loadTransactions,
-        config: GATEWAY_CONFIG
+        config: GATEWAY_CONFIG,
+        status: function () {
+            return {
+                verified: isPaymentVerified,
+                txnId: currentTxnId,
+                amount: currentAmount
+            };
+        }
     };
+    // Legacy alias kept for backward-compatible HTML onclick references
+    window.YouPITest = window.MilkmanPay;
 
     // Auto-init bindings on DOMContentLoaded
     document.addEventListener('DOMContentLoaded', function () {

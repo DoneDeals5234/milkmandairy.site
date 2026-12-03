@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
     id: text("id").primaryKey(),
@@ -63,6 +63,9 @@ export const order = sqliteTable("order", {
     status: text("status").default("PENDING"),
     estimatedDelivery: integer("estimatedDelivery", { mode: "timestamp" }),
     paymentMode: text("paymentMode").default("COD"),
+    paymentStatus: text("paymentStatus").default("COD"),
+    zapOrderId: text("zapOrderId"),
+    utr: text("utr"),
     deliveryArea: text("deliveryArea"),
     houseNo: text("houseNo"),
     landmark: text("landmark"),
@@ -103,12 +106,14 @@ export const userSubscriptions = sqliteTable("user_subscriptions", {
     userId: text("userId").notNull().references(() => user.id),
     planId: text("planId").notNull(),
     planName: text("planName").notNull(),
+    billingMode: text("billingMode").default("PREPAID_CYCLE"),
     dailyQuantity: text("dailyQuantity").notNull(),
-    ratePerUnit: integer("ratePerUnit").notNull(),
+    ratePerUnit: real("ratePerUnit").notNull(),
     totalDays: integer("totalDays").notNull().default(30),
     startDate: text("startDate").notNull(),
     endDate: text("endDate").notNull(),
-    totalAmount: integer("totalAmount").notNull(),
+    totalAmount: real("totalAmount").notNull(),
+    totalPaidAmount: real("totalPaidAmount").default(0),
     paymentStatus: text("paymentStatus").default("PENDING_AT_DOORSTEP"),
     status: text("status").default("ACTIVE"),
     nextDayPaused: integer("nextDayPaused", { mode: "boolean" }).default(false),
@@ -125,6 +130,22 @@ export const subscriptionDeliveries = sqliteTable("subscription_deliveries", {
     markedAt: integer("markedAt", { mode: "timestamp" }).notNull(),
     quantityDelivered: text("quantityDelivered"),
     deliveryTime: text("deliveryTime"),
+    litersDelivered: real("litersDelivered"),
+    rateApplied: real("rateApplied"),
+    dayAmount: real("dayAmount"),
+});
+
+export const regularBillPayments = sqliteTable("regular_bill_payments", {
+    id: text("id").primaryKey(),
+    subscriptionId: text("subscriptionId").notNull().references(() => userSubscriptions.id),
+    userId: text("userId").notNull().references(() => user.id),
+    amount: real("amount").notNull(),
+    paymentMethod: text("paymentMethod").default("ZAPUPI"),
+    txnId: text("txnId"),
+    utr: text("utr"),
+    status: text("status").default("SUCCESS"),
+    notes: text("notes"),
+    paidAt: integer("paidAt").notNull(),
 });
 
 export const productBatches = sqliteTable("product_batches", {

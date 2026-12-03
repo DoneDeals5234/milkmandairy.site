@@ -936,6 +936,7 @@
                             Plan:</label>
                         <select id="subPlanFilter">
                             <option value="ALL">All Plans</option>
+                            <option value="REGULAR_RUNNING">🧾 Regular Daily Billing (Khata)</option>
                             <option value="plan_cow">Cow Milk (1L)</option>
                             <option value="plan_buffalo">Buffalo Milk (1L)</option>
                             <option value="plan_cow_half">Cow Milk (500ml)</option>
@@ -1372,8 +1373,8 @@
                     </div>
 
                     <div class="staff-form-group">
-                        <label>Phone Number (WhatsApp) *</label>
-                        <input type="tel" id="addSubPhone" placeholder="e.g. 9876543210" required>
+                        <label>Phone Number (WhatsApp — Optional)</label>
+                        <input type="tel" id="addSubPhone" placeholder="Optional (e.g. 9876543210)">
                     </div>
                 </div>
 
@@ -1390,15 +1391,21 @@
                     </div>
                 </div>
 
-                <!-- Plan Type Mode: Standard Preset vs Custom Builder -->
+                <!-- Plan Type Mode: Regular Billing vs Custom Cycle vs Preset -->
                 <div style="margin-top: 10px;">
                     <div class="modal-mode-tabs">
                         <button type="button" class="modal-mode-tab active" id="tabPlanCustom">🛠️ Build Custom Plan</button>
-                        <button type="button" class="modal-mode-tab" id="tabPlanPreset">⚡ Pre-set Standard Plans</button>
+                        <button type="button" class="modal-mode-tab" id="tabPlanRegular">🧾 Regular Running Bill</button>
+                        <button type="button" class="modal-mode-tab" id="tabPlanPreset">⚡ Pre-set Standard</button>
                     </div>
 
-                    <!-- CUSTOM PLAN BUILDER VIEW -->
+                    <!-- CUSTOM / REGULAR PLAN BUILDER VIEW -->
                     <div id="boxCustomPlan" class="staff-custom-builder-box">
+                        <!-- Regular Mode Notice -->
+                        <div id="staffRegularModeNotice" style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;">
+                            📒 <strong>Regular Daily Khata Mode:</strong> User pays ₹0 upfront. Set this user's custom <b>Rate / Liter (₹)</b> below — daily delivered liters will auto-add to their bill!
+                        </div>
+
                         <!-- Milk Type Toggle -->
                         <div>
                             <label style="font-weight: 700; font-size: 0.86rem; color: #334155; margin-bottom: 6px; display: block;">Milk Type:</label>
@@ -1425,7 +1432,7 @@
                                 <button type="button" class="staff-qty-pill" data-qty="3.0">3.0 Liters</button>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <input type="number" id="customDailyQtyInput" step="0.5" min="0.5" max="20" value="1.5" style="width: 120px; font-weight: 700; padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 8px;">
+                                <input type="number" id="customDailyQtyInput" step="0.25" min="0.25" max="20" value="1.5" style="width: 120px; font-weight: 700; padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 8px;">
                                 <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Liters / Day</span>
                             </div>
                         </div>
@@ -1433,17 +1440,17 @@
                         <!-- Rate Per Liter & Duration Grid -->
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                             <div class="staff-form-group">
-                                <label>Rate / Liter (₹) *</label>
-                                <input type="number" id="customRateInput" value="66" min="1" step="1">
+                                <label>User Custom Rate / Liter (₹) *</label>
+                                <input type="number" id="customRateInput" value="66" min="1" step="0.5">
                             </div>
-                            <div class="staff-form-group">
+                            <div class="staff-form-group" id="customDaysGroup">
                                 <label>Duration (Total Days) *</label>
                                 <input type="number" id="customDaysInput" value="30" min="1" max="365">
                             </div>
                         </div>
 
                         <!-- Calculated Total Price with Override -->
-                        <div class="staff-form-group">
+                        <div class="staff-form-group" id="customTotalAmountGroup">
                             <div style="display: flex; justify-content: space-between; align-items: baseline;">
                                 <label>Total Subscription Bill (₹) *</label>
                                 <small style="color: #64748B;">Auto-calculated (editable for discount)</small>
@@ -1588,11 +1595,28 @@
                     <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
                         <span style="font-size: 0.78rem; color: #64748B; align-self: center; margin-right: 4px;">Quick
                             select:</span>
-                        <button type="button" class="del-qty-chip" onclick="setDelModalQty('500ml')">500ml</button>
+                        <button type="button" class="del-qty-chip" onclick="setDelModalQty('0.5L')">0.5L (500ml)</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('1L')">1 Liter</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('1.5L')">1.5 Liter</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('2L')">2 Liters</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('3L')">3 Liters</button>
+                    </div>
+                </div>
+
+                <!-- Applied Rate & Live Day Bill Preview -->
+                <div class="staff-form-group" style="margin-bottom: 16px;">
+                    <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 130px;">
+                            <label style="font-weight: 700; color: #1E293B; font-size: 0.88rem; margin-bottom: 5px; display: block;">
+                                Rate Applied (₹ / Liter)
+                            </label>
+                            <input type="number" id="delModalRateInput" step="0.5" min="1" value="66"
+                                style="width: 100%; padding: 10px 12px; font-size: 1rem; font-weight: 700; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; box-sizing: border-box;">
+                        </div>
+                        <div id="delModalBillPreviewBox" style="flex: 1.4; min-width: 170px; background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 10px; padding: 10px 14px;">
+                            <div style="font-size: 0.72rem; color: #065F46; font-weight: 700; text-transform: uppercase;">Today's Bill Addition</div>
+                            <div style="font-size: 1.15rem; font-weight: 800; color: #059669;" id="delModalBillPreviewVal">₹66.00</div>
+                        </div>
                     </div>
                 </div>
 
@@ -2122,8 +2146,15 @@
                 const timeStr = orderDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
                 const dateStr = orderDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 
+                const payMode = String(o.paymentMode || 'COD').toUpperCase();
+                const payStatus = String(o.paymentStatus || (payMode === 'PREPAID' ? 'PAID' : 'COD')).toUpperCase();
+                const isPaid = payMode === 'PREPAID' || payStatus === 'PAID';
+                const payBadgeHtml = isPaid
+                    ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;padding:3px 10px;border-radius:8px;font-size:0.76rem;font-weight:800;">✓ PAID (Prepaid${o.utr ? ' • UTR ' + o.utr : ''})</span>`
+                    : `<span style="display:inline-flex;align-items:center;gap:4px;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;padding:3px 10px;border-radius:8px;font-size:0.76rem;font-weight:800;">💵 COD (Cash on Delivery)</span>`;
+
                 return `
-                <div class="card" id="order-card-${o.id}" style="border-left: 5px solid var(--primary-color);">
+                <div class="card" id="order-card-${o.id}" style="border-left: 5px solid ${isPaid ? '#10B981' : 'var(--primary-color)'};">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <h3 style="margin: 0; font-size: 1.15rem;">Order #${o.id.slice(-6).toUpperCase()} - <span id="order-status-badge-${o.id}" style="color:var(--primary-color)">${o.status}</span></h3>
@@ -2132,9 +2163,9 @@
                                 <span style="color: #fff;">${timeStr} (${dateStr})</span>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                            <strong style="font-size: 1.2rem; color: #00E676;">₹${o.totalAmount}</strong><br>
-                            <small style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">${o.paymentMode || 'COD'}</small>
+                        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                            <strong style="font-size: 1.2rem; color: #00E676;">₹${o.totalAmount}</strong>
+                            ${payBadgeHtml}
                         </div>
                     </div>
                     <p style="margin: 8px 0 4px;"><strong>Customer:</strong> ${o.userName} (${o.phoneNumber || 'No phone'})</p>
@@ -2499,6 +2530,10 @@
             const cleanPhone = (sub.phoneNumber || '').replace(/\D/g, '');
             const waNumber = cleanPhone.startsWith('91') ? cleanPhone : ('91' + cleanPhone);
             const st = (sub.dateStatus || 'PENDING').toUpperCase();
+            const isRegular = (sub.billingMode || 'PREPAID_CYCLE') === 'REGULAR_RUNNING';
+            const safeName = (sub.userName || 'Subscriber').replace(/'/g, "\\'");
+            const safePlan = (sub.planName || '').replace(/'/g, "\\'");
+            const rateVal = Number(sub.ratePerUnit || 56);
 
             // Status pill
             let statusBadge = '';
@@ -2510,16 +2545,62 @@
                 statusBadge = '<span class="status-pill pill-pending">⏳ Pending</span>';
             }
 
-            // Payment pill
-            const isPrepaid = sub.paymentStatus === 'PREPAID';
-            const paymentBadge = isPrepaid
-                ? `<span class="status-pill pill-paid">✓ Pre-Paid (₹${sub.totalAmount || 0})</span>`
-                : `<span class="status-pill pill-doorstep">💵 Pay at Doorstep (₹${sub.totalAmount || 0})</span>`;
+            // Payment / Khata Bill pill
+            let paymentBadge = '';
+            if (isRegular) {
+                const billed = Number(sub.totalBilled || 0);
+                const paid = Number(sub.totalPaid || 0);
+                const due = Number(sub.pendingDue || 0);
+                const dueBg = due > 0 ? '#FEF3C7' : '#ECFDF5';
+                const dueCol = due > 0 ? '#B45309' : '#047857';
+                const dueBorder = due > 0 ? '#FDE68A' : '#A7F3D0';
+                paymentBadge = `
+                    <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+                        <span style="display: inline-block; background: ${dueBg}; color: ${dueCol}; border: 1px solid ${dueBorder}; padding: 3px 9px; border-radius: 8px; font-weight: 800; font-size: 0.82rem;">
+                            Due: ₹${due.toLocaleString('en-IN')}
+                        </span>
+                        <div style="font-size: 0.74rem; color: #64748B; font-weight: 600;">
+                            Billed: ₹${billed} • Paid: <span style="color:#059669;">₹${paid}</span>
+                        </div>
+                        <button onclick="openLogPaymentModal('${sub.id}', '${safeName}', ${due})"
+                                style="background: #ECFDF5; border: 1px solid #86EFAC; color: #047857; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+                            💵 Log Cash/UPI
+                        </button>
+                    </div>
+                `;
+            } else {
+                const isPrepaid = sub.paymentStatus === 'PREPAID';
+                paymentBadge = isPrepaid
+                    ? `<span class="status-pill pill-paid">✓ Pre-Paid (₹${sub.totalAmount || 0})</span>`
+                    : `<span class="status-pill pill-doorstep">💵 Pay at Doorstep (₹${sub.totalAmount || 0})</span>`;
+            }
 
-            // Progress
+            // Progress / Ledger column
             const delivered = sub.deliveredDays || 0;
             const total = sub.totalDays || 30;
             const percent = Math.min(100, Math.round((delivered / total) * 100));
+            const progressHtml = isRegular
+                ? `
+                    <div style="font-weight: 800; color: #0F172A; font-size: 0.92rem;">
+                        🥛 ${sub.totalLitersDelivered || 0} Liters Total
+                    </div>
+                    <div style="font-size: 0.78rem; color: #64748B; margin-top: 2px; font-weight: 600;">
+                        ${delivered} deliveries completed
+                    </div>
+                    ${st === 'DELIVERED' && sub.dateQty ? `<div style="font-size: 0.75rem; color: #059669; font-weight: 700; margin-top: 2px;">Today: ${sub.dateQty} (₹${sub.dateDayAmount || 0})</div>` : ''}
+                  `
+                : `
+                    <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; color: #475569; font-weight: 600;">
+                        <span>${delivered} of ${total} days</span>
+                        <span style="font-weight: 800; color: #0066FF;">${percent}%</span>
+                    </div>
+                    <div style="width: 100%; height: 7px; background: #E2E8F0; border-radius: 4px; overflow: hidden;">
+                        <div style="width: ${percent}%; height: 100%; background: linear-gradient(90deg, #10B981, #00E676); border-radius: 4px;"></div>
+                    </div>
+                    <small style="color: #64748B; font-size: 0.78rem; display: block; margin-top: 4px; font-weight: 600;">
+                        ${sub.remainingDays} days left
+                    </small>
+                  `;
 
             return `
                 <tr id="sub-row-${sub.id}" style="border-bottom: 1px solid #E2E8F0; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
@@ -2538,22 +2619,22 @@
                         ${sub.houseNo ? `<div style="color: #64748B; font-size: 0.82rem; margin-top: 2px;">${sub.houseNo}</div>` : ''}
                     </td>
                     <td style="padding: 14px 18px; font-size: 0.92rem;">
-                        <strong style="color: #0066FF; font-size: 0.95rem; font-weight: 700;">${sub.planName || 'Daily Milk'}</strong>
-                        <div style="font-size: 0.82rem; color: #64748B; margin-top: 2px;">
-                            Qty: <b style="color: #0F172A;">${sub.dailyQuantity || '1L'}</b> | Started: ${sub.startDate || 'N/A'}
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <strong style="color: ${isRegular ? '#059669' : '#0066FF'}; font-size: 0.95rem; font-weight: 700;">${sub.planName || 'Daily Milk'}</strong>
+                            ${isRegular ? '<span style="background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 1px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 800;">REGULAR KHATA</span>' : ''}
                         </div>
+                        <div style="font-size: 0.82rem; color: #64748B; margin-top: 3px;">
+                            Qty: <b style="color: #0F172A;">${sub.dailyQuantity || '1L'}</b> • Rate: <b style="color: #0F172A;">₹${rateVal}/L</b>
+                            <button onclick="editSubscriberRate('${sub.id}', '${safeName}', ${rateVal})"
+                                    style="margin-left: 4px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; padding: 1px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; cursor: pointer;"
+                                    title="Set custom per-liter milk price for this customer">
+                                ✏️ Edit Price
+                            </button>
+                        </div>
+                        <div style="font-size: 0.75rem; color: #94A3B8; margin-top: 2px;">Started: ${sub.startDate || 'N/A'}</div>
                     </td>
                     <td style="padding: 14px 18px;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; color: #475569; font-weight: 600;">
-                            <span>${delivered} of ${total} days</span>
-                            <span style="font-weight: 800; color: #0066FF;">${percent}%</span>
-                        </div>
-                        <div style="width: 100%; height: 7px; background: #E2E8F0; border-radius: 4px; overflow: hidden;">
-                            <div style="width: ${percent}%; height: 100%; background: linear-gradient(90deg, #10B981, #00E676); border-radius: 4px;"></div>
-                        </div>
-                        <small style="color: #64748B; font-size: 0.78rem; display: block; margin-top: 4px; font-weight: 600;">
-                            ${sub.remainingDays} days left
-                        </small>
+                        ${progressHtml}
                     </td>
                     <td style="padding: 14px 18px;">
                         ${paymentBadge}
@@ -2564,7 +2645,7 @@
                     <td style="padding: 14px 18px; text-align: right;">
                         <div style="display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;">
                             ${st !== 'DELIVERED' ? `
-                                <button onclick="promptMarkDelivery('${sub.id}', '${sub.userId}', '${selectedDate}', '${(sub.userName || 'Subscriber').replace(/'/g, "\\'")}', '${sub.dailyQuantity || '1L'}', '${(sub.planName || '').replace(/'/g, "\\'")}')" 
+                                <button onclick="promptMarkDelivery('${sub.id}', '${sub.userId}', '${selectedDate}', '${safeName}', '${sub.dailyQuantity || '1L'}', '${safePlan}', ${rateVal}, '${sub.billingMode || 'PREPAID_CYCLE'}')" 
                                         class="btn-primary" 
                                         style="padding: 6px 12px; font-size: 0.8rem; background: #00E676; border-color: #00E676; color: #0a2540; font-weight: 700;">
                                     ✓ Mark Delivered
@@ -2583,9 +2664,9 @@
                                     ⏸ Skip
                                 </button>
                             ` : ''}
-                            <button onclick="openSubHistory('${sub.id}', '${(sub.userName || 'Subscriber').replace(/'/g, "\\'")}', '${(sub.planName || '').replace(/'/g, "\\'")}', '${sub.startDate || ''}', ${sub.totalDays || 30}, '${sub.dailyQuantity || '1L'}')" 
+                            <button onclick="openSubHistory('${sub.id}', '${safeName}', '${safePlan}', '${sub.startDate || ''}', ${sub.totalDays || 30}, '${sub.dailyQuantity || '1L'}', '${sub.billingMode || 'PREPAID_CYCLE'}')" 
                                     class="btn-login-outline" 
-                                    style="padding: 6px 10px; font-size: 0.8rem; color: #0066FF; border-color: #93C5FD; background: #EFF6FF;" title="View 30-Day Delivery Calendar">
+                                    style="padding: 6px 10px; font-size: 0.8rem; color: #0066FF; border-color: #93C5FD; background: #EFF6FF;" title="View Delivery Calendar & Log">
                                 📋 History
                             </button>
                         </div>
@@ -2730,7 +2811,11 @@
 
             // Filter
             const filtered = currentSubscribers.filter(sub => {
-                if (planFilter !== 'ALL' && sub.planId !== planFilter) return false;
+                if (planFilter === 'REGULAR_RUNNING') {
+                    if ((sub.billingMode || 'PREPAID_CYCLE') !== 'REGULAR_RUNNING') return false;
+                } else if (planFilter !== 'ALL' && sub.planId !== planFilter) {
+                    return false;
+                }
                 if (searchVal) {
                     const matchName = (sub.userName || '').toLowerCase().includes(searchVal);
                     const matchPhone = (sub.phoneNumber || '').toLowerCase().includes(searchVal);
@@ -2758,13 +2843,35 @@
         const delModalDeliveryDate = document.getElementById('delModalDeliveryDate');
         const delModalPlanName = document.getElementById('delModalPlanName');
         const delModalQtyInput = document.getElementById('delModalQtyInput');
+        const delModalRateInput = document.getElementById('delModalRateInput');
+        const delModalBillPreviewVal = document.getElementById('delModalBillPreviewVal');
         const delModalTimeInput = document.getElementById('delModalTimeInput');
         const closeDeliveryConfirmModalBtn = document.getElementById('closeDeliveryConfirmModalBtn');
         const cancelDelConfirmBtn = document.getElementById('cancelDelConfirmBtn');
         const submitDelConfirmBtn = document.getElementById('submitDelConfirmBtn');
 
+        function parseDelLiters(qStr) {
+            const s = String(qStr || '1').trim().toLowerCase();
+            const m = s.match(/(\d+(?:\.\d+)?)/);
+            if (!m) return 1.0;
+            const n = parseFloat(m[1]);
+            return s.includes('ml') ? Math.round((n / 1000) * 1000) / 1000 : n;
+        }
+
+        function updateDelModalBillPreview() {
+            if (!delModalBillPreviewVal) return;
+            const l = parseDelLiters(delModalQtyInput ? delModalQtyInput.value : '1L');
+            const r = parseFloat(delModalRateInput ? delModalRateInput.value : '66') || 56;
+            const total = Math.round(l * r * 100) / 100;
+            delModalBillPreviewVal.innerText = `₹${total.toLocaleString('en-IN')} (${l}L × ₹${r}/L)`;
+        }
+
+        if (delModalQtyInput) delModalQtyInput.addEventListener('input', updateDelModalBillPreview);
+        if (delModalRateInput) delModalRateInput.addEventListener('input', updateDelModalBillPreview);
+
         window.setDelModalQty = (qty) => {
             if (delModalQtyInput) delModalQtyInput.value = qty;
+            updateDelModalBillPreview();
         };
 
         const getCurrentFormattedTime = () => {
@@ -2777,7 +2884,9 @@
             if (delModalDeliveryDate) delModalDeliveryDate.innerText = action.deliveryDate;
             if (delModalPlanName) delModalPlanName.innerText = action.planName || 'Daily Milk';
             if (delModalQtyInput) delModalQtyInput.value = action.defaultQty || '1L';
+            if (delModalRateInput) delModalRateInput.value = action.ratePerUnit || 56;
             if (delModalTimeInput) delModalTimeInput.value = getCurrentFormattedTime();
+            updateDelModalBillPreview();
 
             if (deliveryConfirmModal) deliveryConfirmModal.classList.add('active');
         };
@@ -2796,10 +2905,11 @@
                 if (!pendingDeliveryAction) return;
 
                 const qty = delModalQtyInput ? delModalQtyInput.value.trim() : '1L';
+                const rateOverride = delModalRateInput ? parseFloat(delModalRateInput.value) : null;
                 const time = delModalTimeInput ? delModalTimeInput.value.trim() : getCurrentFormattedTime();
                 const action = pendingDeliveryAction;
 
-                // Optimistic UI update in-place (Instant feedback, no loading flicker!)
+                // Optimistic UI update in-place
                 const previousState = patchSubscriberRow(action.subscriptionId, 'DELIVERED');
                 closeDeliveryConfirmModal();
 
@@ -2818,12 +2928,26 @@
                             deliveryDate: action.deliveryDate,
                             status: 'DELIVERED',
                             quantityDelivered: qty,
+                            rateOverride: rateOverride || undefined,
                             deliveryTime: time
                         })
                     });
 
                     const data = await res.json();
-                    if (!data.success) {
+                    if (data.success) {
+                        const subObj = currentSubscribers.find(s => s.id === action.subscriptionId);
+                        if (subObj && data.summary) {
+                            subObj.totalLitersDelivered = data.summary.totalLiters;
+                            subObj.totalBilled = data.summary.totalBilled;
+                            subObj.totalPaid = data.summary.totalPaid;
+                            subObj.pendingDue = data.summary.pendingDue;
+                            subObj.deliveredDays = data.summary.deliveredDays;
+                            subObj.dateQty = data.quantityDelivered;
+                            subObj.dateDayAmount = data.dayAmount;
+                            const rowEl = document.getElementById(`sub-row-${subObj.id}`);
+                            if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, action.deliveryDate);
+                        }
+                    } else {
                         rollbackSubscriberRow(action.subscriptionId, previousState);
                         await customAlert("Failed", data.error || "Could not mark delivery");
                     }
@@ -2834,15 +2958,96 @@
             });
         }
 
-        window.promptMarkDelivery = (subId, userId, dateStr, customerName, defaultQty, planName) => {
+        window.promptMarkDelivery = (subId, userId, dateStr, customerName, defaultQty, planName, ratePerUnit, billingMode) => {
             openDeliveryConfirmModal({
                 subscriptionId: subId,
                 userId: userId,
                 deliveryDate: dateStr,
                 customerName: customerName,
                 defaultQty: defaultQty || '1L',
-                planName: planName || 'Daily Milk'
+                planName: planName || 'Daily Milk',
+                ratePerUnit: ratePerUnit || 56,
+                billingMode: billingMode || 'PREPAID_CYCLE'
             });
+        };
+
+        // Edit Per-User Custom Milk Rate (₹/Liter)
+        window.editSubscriberRate = async (subId, customerName, currentRate) => {
+            const newRateStr = await customPrompt(
+                `Set Custom Milk Rate (₹/L)`,
+                `Customer: ${customerName}\nPurane delivered dino ka bill change nahi hoga. Naya rate aage ki deliveries par apply hoga:`,
+                String(currentRate || 66),
+                'number'
+            );
+            if (newRateStr === null) return;
+            const newRate = parseFloat(newRateStr);
+            if (isNaN(newRate) || newRate <= 0) {
+                return await customAlert('Invalid Rate', 'Kripya sahi positive rate (e.g. 68) darj karein.');
+            }
+            try {
+                const res = await fetch(API_BASE + '/api/staff/subscribers/update-rate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: PIN, subscriptionId: subId, newRate })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const subObj = currentSubscribers.find(s => s.id === subId);
+                    if (subObj) {
+                        subObj.ratePerUnit = newRate;
+                        const rowEl = document.getElementById(`sub-row-${subId}`);
+                        if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, subDatePicker.value || todayStr);
+                    }
+                    await customAlert('Price Updated ✓', `${customerName} ka naya milk rate ₹${newRate}/Liter set kar diya gaya hai.`);
+                } else {
+                    await customAlert('Error', data.error || 'Could not update rate');
+                }
+            } catch (e) {
+                await customAlert('Error', 'Network request failed');
+            }
+        };
+
+        // Staff Log Cash / Offline Bill Payment
+        window.openLogPaymentModal = async (subId, customerName, pendingDue) => {
+            const amtStr = await customPrompt(
+                `💵 Log Bill Payment Received`,
+                `Customer: ${customerName}\nCurrent Pending Due: ₹${pendingDue}\n\nKitna amount receive hua (₹)? (WhatsApp receipt automatically jayegi)`,
+                String(pendingDue > 0 ? pendingDue : ''),
+                'number'
+            );
+            if (amtStr === null) return;
+            const amt = parseFloat(amtStr);
+            if (isNaN(amt) || amt <= 0) {
+                return await customAlert('Invalid Amount', 'Kripya valid payment amount darj karein.');
+            }
+            try {
+                const res = await fetch(API_BASE + '/api/staff/subscribers/record-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        password: PIN,
+                        subscriptionId: subId,
+                        amount: amt,
+                        paymentMethod: 'CASH / STAFF',
+                        notes: 'Collected by Staff / Doorstep'
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const subObj = currentSubscribers.find(s => s.id === subId);
+                    if (subObj && data.summary) {
+                        subObj.totalPaid = data.summary.totalPaid;
+                        subObj.pendingDue = data.summary.pendingDue;
+                        const rowEl = document.getElementById(`sub-row-${subId}`);
+                        if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, subDatePicker.value || todayStr);
+                    }
+                    await customAlert('Payment Recorded ✓', `₹${amt} payment ${customerName} ke Khata me jama ho gaya hai aur WhatsApp receipt bhej di gayi hai!`);
+                } else {
+                    await customAlert('Error', data.error || 'Failed to record payment');
+                }
+            } catch (e) {
+                await customAlert('Error', 'Network request failed');
+            }
         };
 
         // Mark delivery status for a specific date (Undo, Skip, etc. with Optimistic In-Place Update)
@@ -2922,8 +3127,8 @@
         }
 
         // Open 30-Day Delivery History Modal
-        window.openSubHistory = async (subId, userName, planName, startDate, totalDays, dailyQty) => {
-            activeHistorySub = { id: subId, userName, planName, startDate, totalDays, dailyQuantity: dailyQty || '1L' };
+        window.openSubHistory = async (subId, userName, planName, startDate, totalDays, dailyQty, billingMode) => {
+            activeHistorySub = { id: subId, userName, planName, startDate, totalDays, dailyQuantity: dailyQty || '1L', billingMode: billingMode || 'PREPAID_CYCLE' };
             histCustomerName.innerText = `👤 ${userName}`;
             histPlanDetails.innerText = `Plan: ${planName} | Started: ${startDate || 'N/A'}`;
             subHistoryModal.classList.add('active');
@@ -2931,7 +3136,7 @@
         };
 
         async function renderHistoryGrid(sub) {
-            histDaysGrid.innerHTML = '<div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: #64748b;">Loading 30-day records...</div>';
+            histDaysGrid.innerHTML = '<div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: #64748b;">Loading delivery records...</div>';
             try {
                 const res = await fetch(`${API_BASE}/api/staff/delivery/history?password=${PIN}&subscriptionId=${sub.id}`);
                 const data = await res.json();
@@ -2944,23 +3149,25 @@
                 const delMap = {};
                 deliveries.forEach(d => { delMap[d.deliveryDate] = d; });
 
+                const isRegular = sub.billingMode === 'REGULAR_RUNNING';
                 const deliveredCount = deliveries.filter(d => d.status === 'DELIVERED').length;
                 const skippedCount = deliveries.filter(d => d.status === 'SKIPPED' || d.status === 'SKIPPED_BY_USER').length;
-                const remaining = Math.max(0, (sub.totalDays || 30) - deliveredCount);
+                const totalDaysCap = isRegular ? 35 : (sub.totalDays || 30);
+                const remaining = isRegular ? 'Running' : Math.max(0, (sub.totalDays || 30) - deliveredCount);
 
                 histDeliveredCount.innerText = `Delivered: ${deliveredCount}`;
                 histSkippedCount.innerText = `Paused: ${skippedCount}`;
-                histRemainingCount.innerText = `Remaining: ${remaining}`;
+                histRemainingCount.innerText = isRegular ? `Mode: Regular Khata` : `Remaining: ${remaining}`;
 
                 // Calculate current date in YYYY-MM-DD
                 const today = new Date();
                 const currentTodayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-                // Generate 30 sequential dates from startDate
+                // Generate sequential dates from startDate (capped cleanly for infinite running plans)
                 const baseDate = sub.startDate ? new Date(sub.startDate) : new Date();
                 let html = '';
 
-                for (let i = 0; i < (sub.totalDays || 30); i++) {
+                for (let i = 0; i < totalDaysCap; i++) {
                     const d = new Date(baseDate.getTime() + i * 24 * 60 * 60 * 1000);
                     const y = d.getFullYear();
                     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -2973,11 +3180,11 @@
                     const record = delMap[dStr];
                     const status = record ? record.status : 'PENDING';
                     const qty = record && record.quantityDelivered ? record.quantityDelivered : (sub.dailyQuantity || '1L');
+                    const dayAmt = record && record.dayAmount ? ` (₹${record.dayAmount})` : '';
                     const time = record && record.deliveryTime ? record.deliveryTime : '';
 
                     const isPast = dStr < currentTodayStr;
                     const isToday = dStr === currentTodayStr;
-                    const isFuture = dStr > currentTodayStr;
 
                     let cellClass = 'pending';
                     let statusIcon = '⏳';
@@ -2986,7 +3193,7 @@
                     if (status === 'DELIVERED') {
                         cellClass = 'delivered';
                         statusIcon = '✓';
-                        statusLabel = `${qty} Delivered`;
+                        statusLabel = `${qty}${dayAmt}`;
                     } else if (status === 'SKIPPED' || status === 'SKIPPED_BY_USER') {
                         cellClass = 'skipped';
                         statusIcon = '⏸';
@@ -3050,7 +3257,7 @@
         // ASSIGN SUBSCRIPTION / CUSTOM PLAN MODAL LOGIC
         // ==========================================
         let currentCustomMilk = 'buffalo'; // 'buffalo' or 'cow'
-        let isCustomPlanMode = true; // true = custom, false = preset
+        let currentPlanModeType = 'custom'; // 'custom' | 'regular' | 'preset'
         let isExistingCustomerMode = true; // true = pick from users, false = new customer
 
         function populateUserDropdownInModal() {
@@ -3060,7 +3267,8 @@
             sel.innerHTML = '<option value="">-- Choose from Registered Users (' + allRegisteredUsers.length + ') --</option>' +
                 allRegisteredUsers.map(u => {
                     const areaStr = u.deliveryArea ? ` [${u.deliveryArea}]` : '';
-                    return `<option value="${u.id}">${u.name || 'Customer'} - ${u.phoneNumber || ''}${areaStr}</option>`;
+                    const phoneStr = u.phoneNumber ? u.phoneNumber : 'No Phone';
+                    return `<option value="${u.id}">${u.name || 'Customer'} - ${phoneStr}${areaStr}</option>`;
                 }).join('');
             if (currentVal) sel.value = currentVal;
         }
@@ -3111,21 +3319,32 @@
             });
         }
 
-        function setPlanMode(isCustom) {
-            isCustomPlanMode = isCustom;
+        function setPlanMode(modeType) {
+            if (modeType === true) modeType = 'custom';
+            if (modeType === false) modeType = 'preset';
+            currentPlanModeType = modeType;
+
             const tabCustom = document.getElementById('tabPlanCustom');
+            const tabRegular = document.getElementById('tabPlanRegular');
             const tabPreset = document.getElementById('tabPlanPreset');
             const boxCustom = document.getElementById('boxCustomPlan');
             const boxPreset = document.getElementById('boxPresetPlan');
+            const regNotice = document.getElementById('staffRegularModeNotice');
+            const daysGroup = document.getElementById('customDaysGroup');
+            const totalGroup = document.getElementById('customTotalAmountGroup');
 
-            if (isCustom) {
-                if (tabCustom) tabCustom.classList.add('active');
-                if (tabPreset) tabPreset.classList.remove('active');
+            if (tabCustom) tabCustom.classList.toggle('active', modeType === 'custom');
+            if (tabRegular) tabRegular.classList.toggle('active', modeType === 'regular');
+            if (tabPreset) tabPreset.classList.toggle('active', modeType === 'preset');
+
+            if (modeType === 'custom' || modeType === 'regular') {
                 if (boxCustom) boxCustom.style.display = 'block';
                 if (boxPreset) boxPreset.style.display = 'none';
+                const isReg = modeType === 'regular';
+                if (regNotice) regNotice.style.display = isReg ? 'block' : 'none';
+                if (daysGroup) daysGroup.style.display = isReg ? 'none' : 'block';
+                if (totalGroup) totalGroup.style.display = isReg ? 'none' : 'block';
             } else {
-                if (tabCustom) tabCustom.classList.remove('active');
-                if (tabPreset) tabPreset.classList.add('active');
                 if (boxCustom) boxCustom.style.display = 'none';
                 if (boxPreset) boxPreset.style.display = 'block';
             }
@@ -3133,9 +3352,11 @@
         }
 
         const tabPlanCustom = document.getElementById('tabPlanCustom');
+        const tabPlanRegular = document.getElementById('tabPlanRegular');
         const tabPlanPreset = document.getElementById('tabPlanPreset');
-        if (tabPlanCustom) tabPlanCustom.addEventListener('click', () => setPlanMode(true));
-        if (tabPlanPreset) tabPlanPreset.addEventListener('click', () => setPlanMode(false));
+        if (tabPlanCustom) tabPlanCustom.addEventListener('click', () => setPlanMode('custom'));
+        if (tabPlanRegular) tabPlanRegular.addEventListener('click', () => setPlanMode('regular'));
+        if (tabPlanPreset) tabPlanPreset.addEventListener('click', () => setPlanMode('preset'));
 
         const staffMilkCow = document.getElementById('staffMilkCow');
         const staffMilkBuffalo = document.getElementById('staffMilkBuffalo');
@@ -3211,7 +3432,15 @@
             const previewPrice = document.getElementById('previewSummaryPrice');
             const startDate = (addSubStartDate && addSubStartDate.value) ? addSubStartDate.value : todayStr;
 
-            if (isCustomPlanMode) {
+            if (currentPlanModeType === 'regular') {
+                const milkLabel = currentCustomMilk === 'cow' ? 'Desi Cow Milk' : 'Pure Buffalo Milk';
+                const qty = parseFloat(customQtyInput ? customQtyInput.value : 1.5) || 1.0;
+                const rate = parseFloat(customRateInput ? customRateInput.value : 66) || (currentCustomMilk === 'cow' ? 56 : 66);
+
+                if (previewName) previewName.innerText = `Regular Khata • ${milkLabel} (${qty}L/day)`;
+                if (previewSub) previewSub.innerText = `Custom Rate: ₹${rate}/L • Billed daily as delivered • Starts: ${startDate}`;
+                if (previewPrice) previewPrice.innerText = `₹0 Upfront (₹${rate}/L)`;
+            } else if (currentPlanModeType === 'custom') {
                 const milkLabel = currentCustomMilk === 'cow' ? 'Desi Cow Milk' : 'Pure Buffalo Milk';
                 const qty = parseFloat(customQtyInput ? customQtyInput.value : 1.5) || 1.0;
                 const rate = parseFloat(customRateInput ? customRateInput.value : 66) || (currentCustomMilk === 'cow' ? 56 : 66);
@@ -3271,17 +3500,27 @@
             const startDate = document.getElementById('addSubStartDate').value;
             const paymentStatus = document.getElementById('addSubPayment').value;
 
-            if (!name || !phone || !area || !startDate) {
-                return await customAlert("Missing Fields", "Please complete all required fields (*).");
+            if (!name || !area || !startDate) {
+                return await customAlert("Missing Fields", "Please complete Customer Name, Service Area, and Start Date (*). Phone number is optional.");
             }
 
-            let planId, planName, dailyQuantity, ratePerUnit, totalDays, totalAmount;
+            let planId, planName, dailyQuantity, ratePerUnit, totalDays, totalAmount, billingMode = 'PREPAID_CYCLE';
 
-            if (isCustomPlanMode) {
+            if (currentPlanModeType === 'regular') {
+                const milkLabel = currentCustomMilk === 'cow' ? 'Desi Cow Milk' : 'Pure Buffalo Milk';
+                const qtyVal = parseFloat(customQtyInput ? customQtyInput.value : 1.5) || 1.0;
+                dailyQuantity = `${qtyVal} Liter`;
+                ratePerUnit = parseFloat(customRateInput ? customRateInput.value : 66) || (currentCustomMilk === 'cow' ? 56 : 66);
+                totalDays = 365;
+                totalAmount = 0;
+                billingMode = 'REGULAR_RUNNING';
+                planId = `plan_regular_${currentCustomMilk}`;
+                planName = `Regular Billing • ${milkLabel}`;
+            } else if (currentPlanModeType === 'custom') {
                 const milkLabel = currentCustomMilk === 'cow' ? 'Desi Cow Milk' : 'Pure Buffalo Milk';
                 const qtyVal = parseFloat(customQtyInput ? customQtyInput.value : 1.5) || 1.0;
                 dailyQuantity = `${qtyVal}L ${milkLabel}`;
-                ratePerUnit = parseInt(customRateInput ? customRateInput.value : 66) || (currentCustomMilk === 'cow' ? 56 : 66);
+                ratePerUnit = parseFloat(customRateInput ? customRateInput.value : 66) || (currentCustomMilk === 'cow' ? 56 : 66);
                 totalDays = parseInt(customDaysInput ? customDaysInput.value : 30) || 30;
                 totalAmount = parseInt(customTotalAmountInput ? customTotalAmountInput.value : 0) || Math.round(qtyVal * ratePerUnit * totalDays);
                 planId = `custom_${currentCustomMilk}`;
@@ -3314,18 +3553,22 @@
                         houseNo,
                         planId,
                         planName,
+                        billingMode,
                         dailyQuantity,
                         ratePerUnit,
                         totalDays,
                         totalAmount,
                         startDate,
-                        paymentStatus
+                        paymentStatus: billingMode === 'REGULAR_RUNNING' ? 'REGULAR_BILLING' : paymentStatus
                     })
                 });
 
                 const data = await res.json();
                 if (data.success) {
-                    await customAlert("Subscription Activated!", `✓ Plan assigned to ${name} successfully!\nPlan: ${planName}\nDuration: ${totalDays} Days\nTotal: ₹${totalAmount}\nStart Date: ${startDate}`);
+                    const summaryAlert = billingMode === 'REGULAR_RUNNING'
+                        ? `✓ Regular Khata assigned to ${name}!\nPlan: ${planName}\nCustom Rate: ₹${ratePerUnit}/Liter\nStart Date: ${startDate}`
+                        : `✓ Plan assigned to ${name} successfully!\nPlan: ${planName}\nDuration: ${totalDays} Days\nTotal: ₹${totalAmount}\nStart Date: ${startDate}`;
+                    await customAlert("Subscription Activated!", summaryAlert);
                     addSubModal.classList.remove('active');
                     addSubscriberForm.reset();
                     document.getElementById('addSubUserId').value = '';

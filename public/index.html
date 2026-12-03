@@ -3,8 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Milkman - Pure Farm Fresh Milk & Dairy Delivered Daily</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0066FF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <title>Milkman - Pure Farm Fresh Milk &amp; Dairy Delivered Daily</title>
     <meta name="description"
         content="Get 100% pure, farm-fresh milk and dairy products delivered straight to your doorstep every morning. Flexible subscription plans, real-time tracking, and quality assurance.">
     <meta name="keywords" content="milk delivery, fresh milk, dairy subscription, pure cow milk, buffalo milk, morning milk delivery, milkman">
@@ -17,7 +21,7 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://milkmandairy.site/">
-    <meta property="og:title" content="Milkman - Pure Farm Fresh Milk & Dairy Delivered">
+    <meta property="og:title" content="Milkman - Pure Farm Fresh Milk &amp; Dairy Delivered">
     <meta property="og:description" content="Daily morning delivery of 100% pure farm milk directly to your doorstep. Subscribe easily or place one-time orders.">
     <meta property="og:image" content="https://milkmandairy.site/assets/logo.png">
 
@@ -63,9 +67,67 @@
     }
     </script>
 
-    <!-- Modern Typography: Outfit -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=2.4">
+    <!-- Modern Typography: Outfit & Fancy Wordmark (Pacifico) -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&amp;family=Pacifico&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=33">
+    <link rel="stylesheet" href="css/dev-custom-overrides.css">
+    <link rel="stylesheet" href="css/mobile-app-shell.css?v=1">
+    <style>
+        .milkman-crest-svg,
+        nav.navbar .logo img.milkman-brand-logo-img {
+            width: 48px !important;
+            height: 48px !important;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.12));
+            transition: transform 0.25s ease;
+        }
+        .navbar .logo:hover .milkman-crest-svg,
+        .navbar .logo:hover .milkman-brand-logo-img {
+            transform: scale(1.05) rotate(-2deg);
+        }
+        .milkman-brand-copy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            line-height: 1;
+        }
+        .milkman-fancy-wordmark {
+            font-family: 'Pacifico', cursive !important;
+            font-size: 1.68rem;
+            font-weight: 400;
+            line-height: 1.08;
+            letter-spacing: 0.2px;
+            background: linear-gradient(135deg, #0047AB 0%, #0066FF 55%, #06B6D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0, 102, 255, 0.14));
+            padding-right: 4px;
+        }
+        .milkman-fancy-tag {
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #D97706;
+            margin-top: 2px;
+        }
+        @media (max-width: 768px) {
+            .milkman-crest-svg,
+            nav.navbar .logo img.milkman-brand-logo-img {
+                width: 36px !important;
+                height: 36px !important;
+            }
+            .milkman-fancy-wordmark {
+                font-size: 1.32rem;
+            }
+            .milkman-fancy-tag {
+                font-size: 0.48rem;
+                letter-spacing: 1.4px;
+            }
+        }
+    </style>
     <!-- Firebase Scripts -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
@@ -91,32 +153,26 @@
             </div>
         </div>
     </div>
-    <nav class="navbar">
-        <div class="logo" style="display: flex; align-items: center; gap: 10px; cursor: pointer;" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-            <img src="assets/logo.png" alt="Milkman" style="height: 52px; width: 52px; object-fit: contain;">
-            <span style="font-weight: 800; font-size: 1.45rem; color: var(--primary-color); letter-spacing: -0.5px;">Milkman</span>
+    <nav class="navbar" style="background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid #E2E8F0; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);">
+        <div class="logo" style="display: flex; align-items: center; gap: 11px; cursor: pointer;" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <img src="assets/logo.png" alt="Milkman" class="milkman-brand-logo-img">
+            <div class="milkman-brand-copy">
+                <span class="milkman-fancy-wordmark">Milkman</span>
+                <span class="milkman-fancy-tag">Pure Farm Dairy</span>
+            </div>
         </div>
         <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#plans">Plans</a>
-            <a href="#products">Products</a>
-            <a href="benefits.html"
-                style="color: #FF3344; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">⚡
-                Benefits <span
-                    style="background: #FFD200; color: #111; font-size: 0.65rem; padding: 2px 5px; border-radius: 4px; font-weight: 800; border: 1px solid rgba(0,0,0,0.15);">NEW</span></a>
-            <a href="trace.html"
-                style="color: #00A854; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">🔍 Trace
-                Batch <span
-                    style="background: #00E676; color: #111; font-size: 0.65rem; padding: 2px 5px; border-radius: 4px; font-weight: 800; border: 1px solid rgba(0,0,0,0.15);">VIDEO</span></a>
-            <a href="subscription.html" id="navSubscription" style="display: none; color: #00E676; font-weight: 700;">🥛
-                My Subscription</a>
-            <a href="#cart" id="navCart" style="display: none;">Cart <span id="cartCount"
-                    style="background: var(--primary-color); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">0</span></a>
-            <a href="orders.html" id="navOrders" style="display: none;">My Orders</a>
+            <a href="#home" style="color: #475569;">Home</a>
+            <a href="#products" style="color: #475569;">Products</a>
+            <a href="#cart" id="navCart" class="nav-always-desktop" style="color: #475569;">Cart <span id="cartCount"
+                    style="background: #0066FF; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">0</span></a>
+            <a href="subscription.html" id="navSubscription" class="active nav-always-desktop"
+                style="color: #0066FF; font-weight: 800; border-bottom: 2px solid #0066FF;">Subscription</a>
+            <a href="orders.html" id="navOrders" class="nav-legacy-hidden" aria-hidden="true">My Orders</a>
             <div class="auth-buttons">
                 <button class="btn-signup" id="authBtn">Login / Sign Up</button>
                 <div id="userProfile" style="display: none;" class="user-profile">
-                    <span id="userNameDisplay"></span>
+                    <span id="userNameDisplay" style="color: #0F172A; font-weight: 700;"></span>
                     <button id="logoutBtn" class="btn-login-outline">Logout</button>
                 </div>
             </div>
@@ -198,12 +254,6 @@
                 <button class="btn-secondary"
                     onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})">See
                     Products</button>
-                <button class="btn-secondary" onclick="window.location.href='benefits.html'"
-                    style="background: #FFF9E6; color: #D97706; border: 2px solid #F59E0B; font-weight: 700; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);">⚡
-                    Super Benefits</button>
-                <button class="btn-secondary" onclick="window.location.href='trace.html'"
-                    style="background: #E8FBF0; color: #059669; border: 2px solid #10B981; font-weight: 700; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);">🔍
-                    Trace Batch Video</button>
             </div>
         </div>
         <div class="hero-image-container">
@@ -463,6 +513,52 @@
                         <span class="btn-arrow-3d">✨</span>
                     </button>
                     <span class="ribbon-agent-note">⚡ Slide up half-screen customizer</span>
+                </div>
+            </div>
+
+            <!-- Plan 6: Regular Daily Billing Plan (Pay-As-You-Drink Khata) -->
+            <div class="plan-horizontal-ribbon ribbon-regular-billing" id="ribbonRegularPlanCard">
+                <div class="ribbon-glow-ambient glow-regular"></div>
+                <div class="plan-ribbon-visual visual-regular">
+                    <img src="assets/fresh_milk_card.jpg" alt="Regular Daily Running Billing Plan" class="plan-ribbon-img">
+                    <div class="plan-ribbon-fade fade-regular"></div>
+                    <div class="ribbon-corner-badge badge-regular">
+                        <span>Pay As You Drink • Live Khata</span>
+                    </div>
+                </div>
+
+                <div class="plan-ribbon-content">
+                    <div class="ribbon-top-badge badge-regular-top">
+                        <span class="ribbon-pulse-dot dot-regular"></span>
+                        <span class="ribbon-badge-text">Regular Daily Billing • Daily WhatsApp Bill &amp; Passbook</span>
+                    </div>
+                    <h3 class="ribbon-title regular-title-effect">Regular Daily Milk Plan (Running Bill)</h3>
+                    <p class="ribbon-desc">
+                        Pay ₹0 upfront! Take fresh cow or buffalo milk daily — whatever liters are delivered each morning get added to your live passbook at your personal rate. Track daily bill &amp; pay anytime via UPI!
+                    </p>
+                    <div class="ribbon-chips">
+                        <span class="ribbon-chip">₹0 Upfront Booking</span>
+                        <span class="ribbon-chip">Daily Delivery = Live Bill</span>
+                        <span class="ribbon-chip">WhatsApp Delivery &amp; Bill Alerts</span>
+                        <span class="ribbon-chip">Pay Weekly / Monthly</span>
+                    </div>
+                </div>
+
+                <div class="plan-ribbon-action">
+                    <div class="ribbon-price-box">
+                        <div class="ribbon-liter-rate">
+                            <span class="rate-curr">₹</span><span class="rate-amount">56</span>
+                            <span class="rate-unit">/ L onwards</span>
+                        </div>
+                        <div class="ribbon-monthly-wrap">
+                            <span class="monthly-amount" style="color: #059669;">₹0 Upfront</span>
+                            <span class="monthly-duration">Running Khata</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary btn-book-plan btn-ribbon-3d btn-regular-3d" id="btnOpenRegularPlanSheet" type="button">
+                        <span>Start Regular Billing</span>
+                    </button>
+                    <span class="ribbon-agent-note">Custom user rate &amp; daily WhatsApp log</span>
                 </div>
             </div>
         </div>
@@ -968,6 +1064,108 @@
     </div>
 
     <!-- ============================================== -->
+    <!-- REGULAR DAILY BILLING ENROLLMENT BOTTOM SHEET  -->
+    <!-- ============================================== -->
+    <div id="regularPlanSheetModal" class="custom-sheet-modal" aria-hidden="true">
+        <div class="custom-sheet-backdrop" id="regularSheetBackdrop"></div>
+        <div class="custom-sheet-drawer">
+            <div class="sheet-grabber-bar">
+                <div class="sheet-grabber"></div>
+            </div>
+            <div class="sheet-drawer-header">
+                <div>
+                    <span class="sheet-pill-badge" style="color: #047857; background: #ECFDF5;">📒 Pay-As-You-Drink Khata</span>
+                    <h3 class="sheet-drawer-title">Start Regular Daily Billing Plan</h3>
+                    <p class="sheet-drawer-subtitle">Pay ₹0 now — roz jitna dudh deliver hoga utna bill judega</p>
+                </div>
+                <button type="button" class="sheet-close-icon-btn" id="closeRegularPlanSheetBtn" aria-label="Close">✕</button>
+            </div>
+
+            <div class="sheet-drawer-body">
+                <!-- 1. Milk Type -->
+                <div class="custom-builder-section">
+                    <label class="custom-section-heading">
+                        <span class="step-num-badge" style="background: #059669;">1</span> Select Milk Type
+                    </label>
+                    <div class="milk-choice-grid">
+                        <div class="milk-choice-card active" id="regChoiceCow">
+                            <div class="choice-badge">Gir Cow A2</div>
+                            <div class="choice-icon">🐄</div>
+                            <div class="choice-title">Pure Desi Cow Milk</div>
+                            <div class="choice-sub">Standard ₹56/L (Customizable per user)</div>
+                            <div class="choice-rate"><b>₹56</b> / Liter</div>
+                            <div class="choice-check-circle">✓</div>
+                        </div>
+                        <div class="milk-choice-card" id="regChoiceBuffalo">
+                            <div class="choice-badge">Murrah Buffalo</div>
+                            <div class="choice-icon">🐃</div>
+                            <div class="choice-title">Pure Buffalo Milk</div>
+                            <div class="choice-sub">Standard ₹66/L (Customizable per user)</div>
+                            <div class="choice-rate"><b>₹66</b> / Liter</div>
+                            <div class="choice-check-circle">✓</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Preferred Daily Liters -->
+                <div class="custom-builder-section">
+                    <label class="custom-section-heading">
+                        <span class="step-num-badge" style="background: #059669;">2</span> Preferred Daily Liters (Staff can adjust daily)
+                    </label>
+                    <div class="qty-quick-picks">
+                        <button type="button" class="qty-quick-pill reg-qty-pill" data-qty="0.5">0.5 Liter</button>
+                        <button type="button" class="qty-quick-pill reg-qty-pill active" data-qty="1.0">1.0 Liter</button>
+                        <button type="button" class="qty-quick-pill reg-qty-pill" data-qty="1.5">1.5 Liters</button>
+                        <button type="button" class="qty-quick-pill reg-qty-pill" data-qty="2.0">2.0 Liters</button>
+                        <button type="button" class="qty-quick-pill reg-qty-pill" data-qty="3.0">3.0 Liters</button>
+                    </div>
+                </div>
+
+                <!-- 3. Start Date & Delivery Address -->
+                <div class="custom-builder-section">
+                    <label class="custom-section-heading">
+                        <span class="step-num-badge" style="background: #059669;">3</span> Start Date &amp; Address
+                    </label>
+                    <div class="date-picker-inline" style="margin-bottom: 12px;">
+                        <label for="regStartDateInput" class="custom-date-label">Starting Date:</label>
+                        <input type="date" id="regStartDateInput" class="custom-date-input">
+                    </div>
+
+                    <div id="regSavedAddrBanner" style="display: none; align-items: center; justify-content: space-between; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 10px 14px; gap: 10px;">
+                        <div style="font-size: 0.86rem; color: #065F46;">
+                            <strong>📍 Saved Address:</strong> <span id="regSavedAddrText"></span>
+                        </div>
+                        <button type="button" id="regChangeAddrBtn" style="background: #FFFFFF; border: 1px solid #86EFAC; color: #047857; padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">Change</button>
+                    </div>
+
+                    <div id="regManualAddrFields" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <select id="regAreaSelect" class="custom-date-input" style="grid-column: span 2;">
+                            <option value="">Select delivery area...</option>
+                        </select>
+                        <input type="text" id="regHouseInput" class="custom-date-input" placeholder="House No / Flat *">
+                        <input type="text" id="regLandmarkInput" class="custom-date-input" placeholder="Landmark (Optional)">
+                    </div>
+                </div>
+
+                <!-- Summary & Activate Button -->
+                <div class="sheet-summary-card">
+                    <div class="sheet-summary-top">
+                        <div class="summary-plan-details">
+                            <div class="summary-plan-headline" id="regSummaryHeadline">Pure Desi Cow Milk • 1L / Day</div>
+                            <div class="summary-plan-sub" id="regSummarySub">Base Rate: ₹56/L • Daily delivery logs live bill</div>
+                        </div>
+                        <div class="summary-badge-free" style="background: #ECFDF5; color: #047857;">₹0 Due Today</div>
+                    </div>
+                    <button type="button" class="btn-primary btn-add-custom-plan-action" id="btnActivateRegularPlan" style="background: #059669; box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);">
+                        <span>Activate Regular Billing Plan (₹0 Upfront)</span>
+                    </button>
+                    <div class="doorstep-note-bottom">💬 Instant WhatsApp alerts on every delivery &amp; every payment • Pay anytime</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
     <!-- PRODUCT DETAIL HALF-SCREEN BOTTOM SHEET        -->
     <!-- ============================================== -->
     <div id="productBottomSheetBackdrop" class="product-sheet-backdrop" style="display: none;"></div>
@@ -1168,11 +1366,14 @@
                     </div>
                 </div>
 
-                <!-- Hidden UTR Fallback (Preserved for zero regression) -->
-                <div id="youpiUtrSection" style="display: none;">
-                    <input type="text" id="youpiUtrInput">
-                    <button type="button" id="youpiVerifyBtn" onclick="window.YouPITest.verifyUtr()"></button>
-                    <div id="youpiUtrStatus"></div>
+                <!-- Manual 12-Digit UTR Verification Fallback -->
+                <div id="youpiUtrSection" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; text-align: left; margin-top: 6px;">
+                    <label style="display: block; font-size: 0.72rem; font-weight: 700; color: #334155; margin-bottom: 4px;">Already Paid? Enter 12-Digit UTR / Ref No:</label>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="youpiUtrInput" placeholder="e.g. 412384910284" maxlength="12" style="flex: 1; min-width: 0; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.8rem; font-family: monospace; outline: none;">
+                        <button type="button" id="youpiVerifyBtn" onclick="window.YouPITest.verifyUtr()" style="background: #0f172a; color: #ffffff; border: none; padding: 6px 12px; border-radius: 7px; font-weight: 700; font-size: 0.76rem; cursor: pointer;">Verify</button>
+                    </div>
+                    <div id="youpiUtrStatus" style="margin-top: 5px; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px; display: none;"></div>
                 </div>
 
                 <!-- Cancel Button Row -->
@@ -1243,7 +1444,14 @@
         </div>
     </div>
 
+    <script src="js/query-client.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/youpi-test.js"></script>
+    <script src="js/regular-plan.js"></script>
+    <script src="js/account-nav.js"></script>
+    <script src="js/subscriber-directory-auth.js"></script>
+    <script src="js/mobile-app-shell.js"></script>
+    <script src="js/dev-visual-editor.js"></script>
 
 </body>
 

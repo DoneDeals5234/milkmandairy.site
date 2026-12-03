@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeAreas = [];
     let userSavedAddress = null;
     let activeAddressMode = 'saved'; // 'saved' or 'new'
+    let selectedPaymentMode = 'COD'; // 'COD' or 'PREPAID'
 
     // Helper to get product thumbnails
     function getProductThumbnail(item) {
@@ -341,10 +342,38 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
 
-            <!-- Payment Mode (Matching Reference Image 1) -->
+            <!-- Payment Mode Selection: COD vs Prepaid ZapUPI -->
             <div class="delivery-field-group" style="margin-top: 18px;">
-                <label>Payment Mode</label>
-                <input type="text" class="delivery-input-field readonly-field" value="${cart.some(i => i.productId && (i.productId.startsWith('plan_') || i.productId.startsWith('custom_'))) ? '⚡ Pay Later (Pay within 24 Hours)' : 'Cash On Delivery (COD)'}" readonly>
+                <label style="display: block; font-weight: 700; margin-bottom: 10px;">Select Payment Method</label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+                    <div id="payOptCod" onclick="selectOrderPaymentMode('COD')" class="address-option-card ${selectedPaymentMode === 'COD' ? 'active' : ''}" style="cursor: pointer; margin: 0; padding: 12px 14px;">
+                        <div class="opt-radio-circle" id="payRadioCod">${selectedPaymentMode === 'COD' ? '✓' : ''}</div>
+                        <div class="opt-details">
+                            <div class="opt-header" style="margin-bottom: 2px;">
+                                <strong>💵 Cash On Delivery (COD)</strong>
+                            </div>
+                            <p class="opt-sub-desc" style="margin: 0; font-size: 0.78rem;">
+                                ${cart.some(i => i.productId && (i.productId.startsWith('plan_') || i.productId.startsWith('custom_'))) ? 'Pay at doorstep / within 24 hrs' : 'Pay cash / UPI at delivery doorstep'}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="payOptPrepaid" onclick="selectOrderPaymentMode('PREPAID')" class="address-option-card ${selectedPaymentMode === 'PREPAID' ? 'active' : ''}" style="cursor: pointer; margin: 0; padding: 12px 14px;">
+                        <div class="opt-radio-circle" id="payRadioPrepaid">${selectedPaymentMode === 'PREPAID' ? '✓' : ''}</div>
+                        <div class="opt-details">
+                            <div class="opt-header" style="margin-bottom: 2px; gap: 6px;">
+                                <strong>⚡ Pay Online (ZapUPI)</strong>
+                                <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 1px 6px; border-radius: 5px; font-size: 0.65rem; font-weight: 800;">PREPAID</span>
+                            </div>
+                            <p class="opt-sub-desc" style="margin: 0; font-size: 0.78rem;">
+                                Instant UPI (GPay, PhonePe, Paytm, QR)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <p id="prepaidSecurityNote" style="display: ${selectedPaymentMode === 'PREPAID' ? 'block' : 'none'}; margin: 8px 0 0; font-size: 0.78rem; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 10px; border-radius: 8px; font-weight: 600;">
+                    🔒 Safe ZapUPI Checkout: Order DB mein tabhi confirm hoga jab payment verify ho jayega. Note: Prepaid orders online cancel nahi ho sakte.
+                </p>
             </div>
 
             <p class="delivery-location-notice">
@@ -352,9 +381,28 @@ document.addEventListener('DOMContentLoaded', () => {
             </p>
 
             <button id="placeOrderBtn" class="btn-place-order-pill">
-                Place Order
+                ${selectedPaymentMode === 'PREPAID' ? '⚡ Pay Online & Place Order' : 'Place Order'}
             </button>
         `;
+
+        window.selectOrderPaymentMode = (mode) => {
+            selectedPaymentMode = mode === 'PREPAID' ? 'PREPAID' : 'COD';
+            const codEl = document.getElementById('payOptCod');
+            const preEl = document.getElementById('payOptPrepaid');
+            const codRad = document.getElementById('payRadioCod');
+            const preRad = document.getElementById('payRadioPrepaid');
+            const noteEl = document.getElementById('prepaidSecurityNote');
+            const btnEl = document.getElementById('placeOrderBtn');
+
+            if (codEl) codEl.classList.toggle('active', selectedPaymentMode === 'COD');
+            if (preEl) preEl.classList.toggle('active', selectedPaymentMode === 'PREPAID');
+            if (codRad) codRad.innerHTML = selectedPaymentMode === 'COD' ? '✓' : '';
+            if (preRad) preRad.innerHTML = selectedPaymentMode === 'PREPAID' ? '✓' : '';
+            if (noteEl) noteEl.style.display = selectedPaymentMode === 'PREPAID' ? 'block' : 'none';
+            if (btnEl && !btnEl.disabled) {
+                btnEl.innerText = selectedPaymentMode === 'PREPAID' ? '⚡ Pay Online & Place Order' : 'Place Order';
+            }
+        };
 
         // Attach Place Order event listener
         const placeOrderBtn = document.getElementById('placeOrderBtn');
@@ -461,10 +509,96 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnTrack) {
             btnTrack.onclick = () => {
                 clearTimeout(timer);
-                doRedirect(`orders.html?placed=${encodeURIComponent(orderId || 'success')}`);
+                doRedirect(`account.html?placed=${encodeURIComponent(orderId || 'success')}#orders`);
             };
         }
     };
+
+    // --- Helper: Submit Finalized Order to Backend (COD directly, or PREPAID after ZapUPI verification) ---
+    async function submitFinalOrder({ email, cart, area, house, landmark, lat, lng, paymentMode, zapOrderId = null, utr = null }) {
+        const placeOrderBtn = document.getElementById('placeOrderBtn');
+        if (window.showMilkmanLoader) {
+            window.showMilkmanLoader("MILKING IN PROGRESS", "Connecting with farm dispatch & confirming your order");
+        }
+
+        try {
+            const hasPlanItem = cart.some(i => i.productId && (i.productId.startsWith('plan_') || i.productId.startsWith('custom_')));
+            const res = await fetch(API_BASE + '/api/custom/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email,
+                    items: cart,
+                    deliveryArea: area,
+                    houseNo: house,
+                    landmark,
+                    latitude: lat,
+                    longitude: lng,
+                    orderType: hasPlanItem ? 'SUBSCRIPTION_PLAN' : 'INSTANT_BUY',
+                    paymentMode: paymentMode,
+                    paymentStatus: paymentMode === 'PREPAID' ? 'PREPAID' : (hasPlanItem ? 'PAY_LATER' : 'COD'),
+                    zapOrderId: zapOrderId || undefined,
+                    utr: utr || undefined
+                })
+            });
+            const data = await res.json();
+
+            if (window.hideMilkmanLoader) {
+                window.hideMilkmanLoader(0);
+            }
+
+            if (res.ok && data.success) {
+                const totalAmt = cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.quantity || item.qty || 1)), 0);
+
+                localStorage.removeItem('milkmanCart');
+                if (window.updateCartCount) window.updateCartCount();
+
+                const hasPlan = cart.some(item => item.productId && item.productId.startsWith('plan_'));
+                if (hasPlan) {
+                    const storedUser = localStorage.getItem('milkmanUser');
+                    if (storedUser) {
+                        try {
+                            const uObj = JSON.parse(storedUser);
+                            uObj.isSubscribed = true;
+                            localStorage.setItem('milkmanUser', JSON.stringify(uObj));
+                        } catch (e) {}
+                    }
+                }
+
+                window.showOrderSuccessCelebration({
+                    orderId: data.orderId,
+                    amount: totalAmt,
+                    isPlan: hasPlan,
+                    redirectUrl: 'account.html#orders',
+                    duration: 3200
+                });
+            } else {
+                if (window.customAlert) {
+                    await customAlert("Order Issue", data.error || "Could not place order");
+                } else {
+                    alert("Failed: " + (data.error || "Could not place order"));
+                }
+            }
+        } catch (e) {
+            console.error("Order placing error:", e);
+            if (window.hideMilkmanLoader) {
+                window.hideMilkmanLoader(0);
+            }
+            if (window.customAlert) {
+                await customAlert("Connection Error", "Error connecting to server. Please check your connection and try again.");
+            } else {
+                alert("Error placing order. Please try again.");
+            }
+        } finally {
+            if (placeOrderBtn) {
+                placeOrderBtn.innerText = selectedPaymentMode === 'PREPAID' ? '⚡ Pay Online & Place Order' : 'Place Order';
+                placeOrderBtn.disabled = false;
+            }
+            if (window.hideMilkmanLoader) {
+                window.hideMilkmanLoader(0);
+            }
+        }
+    }
 
     // --- Place Order Logic ---
     async function handlePlaceOrder() {
@@ -504,7 +638,6 @@ document.addEventListener('DOMContentLoaded', () => {
         placeOrderBtn.innerText = "Verifying Location...";
         placeOrderBtn.disabled = true;
 
-        // Obtain GPS with 3.5s timeout and fallback so placing order never hangs
         const getGpsPosition = () => {
             return new Promise((resolve) => {
                 if (!navigator.geolocation) {
@@ -553,93 +686,64 @@ document.addEventListener('DOMContentLoaded', () => {
         const lat = pos ? pos.lat : null;
         const lng = pos ? pos.lng : null;
 
-        placeOrderBtn.innerText = "Placing Order...";
-        if (window.showMilkmanLoader) {
-            window.showMilkmanLoader("MILKING IN PROGRESS", "Connecting with farm dispatch & reserving your batch");
-        }
+        // PREPAID FLOW: Security Rule — Launch ZapUPI first, ONLY write order on confirmed SUCCESS!
+        if (selectedPaymentMode === 'PREPAID') {
+            const totalAmt = cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.quantity || item.qty || 1)), 0);
+            if (!window.MilkmanPay) {
+                placeOrderBtn.innerText = '⚡ Pay Online & Place Order';
+                placeOrderBtn.disabled = false;
+                if (window.customAlert) await customAlert("Payment Module Loading", "ZapUPI payment gateway is loading. Please try again in a second.");
+                else alert("ZapUPI payment gateway is loading.");
+                return;
+            }
 
-        try {
-            const res = await fetch(API_BASE + '/api/custom/order', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email,
-                    items: cart,
-                    deliveryArea: area,
-                    houseNo: house,
-                    landmark,
-                    latitude: lat,
-                    longitude: lng,
-                    orderType: cart.some(i => i.productId && (i.productId.startsWith('plan_') || i.productId.startsWith('custom_'))) ? 'SUBSCRIPTION_PLAN' : 'INSTANT_BUY',
-                    paymentStatus: cart.some(i => i.productId && (i.productId.startsWith('plan_') || i.productId.startsWith('custom_'))) ? 'PAY_LATER' : 'PENDING_AT_DOORSTEP'
-                })
+            placeOrderBtn.innerText = "Complete Payment in ZapUPI...";
+            window.MilkmanPay.open({
+                amount: totalAmt,
+                phone: u.phone || u.phoneNumber || '',
+                name: u.name || 'Milkman Customer',
+                remark: 'MilkmanCartOrder',
+                autoCloseOnVerify: true,
+                onSuccess: async (payInfo) => {
+                    await submitFinalOrder({
+                        email,
+                        cart,
+                        area,
+                        house,
+                        landmark,
+                        lat,
+                        lng,
+                        paymentMode: 'PREPAID',
+                        zapOrderId: payInfo.txnId,
+                        utr: payInfo.utr
+                    });
+                },
+                onCancel: () => {
+                    // User closed or cancelled ZapUPI modal — NO false PAID order written!
+                    placeOrderBtn.innerText = '⚡ Pay Online & Place Order';
+                    placeOrderBtn.disabled = false;
+                }
             });
-            const data = await res.json();
-
-            // Hide the loader immediately as soon as response arrives
-            if (window.hideMilkmanLoader) {
-                window.hideMilkmanLoader(0);
-            }
-
-            if (data.success) {
-                // Calculate total amount for display in celebration screen
-                const totalAmt = cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0);
-
-                // Clear cart immediately
-                localStorage.removeItem('milkmanCart');
-                if (window.updateCartCount) window.updateCartCount();
-
-                const hasPlan = cart.some(item => item.productId && item.productId.startsWith('plan_'));
-                
-                if (hasPlan) {
-                    // Update user's isSubscribed flag in localStorage
-                    const storedUser = localStorage.getItem('milkmanUser');
-                    if (storedUser) {
-                        try {
-                            const uObj = JSON.parse(storedUser);
-                            uObj.isSubscribed = true;
-                            localStorage.setItem('milkmanUser', JSON.stringify(uObj));
-                        } catch(e) {}
-                    }
-                }
-
-                // Show the celebratory green screen, then redirect to cart as requested
-                window.showOrderSuccessCelebration({
-                    orderId: data.orderId,
-                    amount: totalAmt,
-                    isPlan: hasPlan,
-                    redirectUrl: 'index.html#cart',
-                    duration: 3200
-                });
-            } else {
-                if (window.customAlert) {
-                    await customAlert("Order Issue", data.error || "Could not place order");
-                } else {
-                    alert("Failed: " + (data.error || "Could not place order"));
-                }
-            }
-        } catch (e) {
-            console.error("Order placing error:", e);
-            if (window.hideMilkmanLoader) {
-                window.hideMilkmanLoader(0);
-            }
-            if (window.customAlert) {
-                await customAlert("Connection Error", "Error connecting to server. Please check your connection and try again.");
-            } else {
-                alert("Error placing order. Please try again.");
-            }
-        } finally {
-            placeOrderBtn.innerText = "Place Order";
-            placeOrderBtn.disabled = false;
-            if (window.hideMilkmanLoader) {
-                window.hideMilkmanLoader(0);
-            }
+            return;
         }
+
+        // COD FLOW
+        placeOrderBtn.innerText = "Placing Order...";
+        await submitFinalOrder({
+            email,
+            cart,
+            area,
+            house,
+            landmark,
+            lat,
+            lng,
+            paymentMode: 'COD'
+        });
     }
 
     // --- Order History Logic ---
     window.loadUserOrders = () => {
-        window.location.href = 'orders.html';
+        window.location.href = 'account.html#orders';
     };
 
     window.cancelOrder = async (orderId) => {

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Aurelia Heritage — Haute Joaillerie Scroll Atelier</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,11 23,28 9,28 4,11' fill='%2304100C' stroke='%23D4AF37' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Single SVG Liquid-Glass Refraction Filter (Applied only to Hero Crest per GPU perf rules) -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="liquid-glass">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="3" result="noise">
+        <animate attributeName="baseFrequency" dur="16s" values="0.008 0.012;0.012 0.008;0.008 0.012" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <!-- Desktop Collapsing Translucent Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#scroll-story" class="brand-mark">
+        <svg class="brand-crest-svg liquid-crest" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <polygon points="16,2 28,11 23,28 9,28 4,11" stroke="#D4AF37" stroke-width="1.5" fill="rgba(212,175,55,0.12)" />
+          <polygon points="16,7 22,13 16,24 10,13" stroke="#E9D5A1" stroke-width="1.1" />
+        </svg>
+        <span class="brand-wordmark">AURELIA HERITAGE</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-chip" data-jump="0">01 GENESIS</button>
+        <button type="button" class="nav-chip" data-jump="0.45">02 FILIGREE</button>
+        <button type="button" class="nav-chip" data-jump="0.82">03 HELIOS</button>
+        <button type="button" class="nav-chip" id="openVaultBtn">
+          <span class="ms" aria-hidden="true">lock</span>
+          VAULT
+          <span class="vault-badge tabular" id="vaultCountDesktop">0</span>
+        </button>
+        <a href="#salon" class="nav-chip nav-chip--cta">BOOK SALON</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Native Mobile Sticky Top App Bar (56px) -->
+  <div class="mobile-topbar">
+    <a href="#scroll-story" class="brand-mark">
+      <svg class="brand-crest-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <polygon points="16,2 28,11 23,28 9,28 4,11" stroke="#D4AF37" stroke-width="1.5" />
+      </svg>
+      <span class="brand-wordmark">AURELIA</span>
+    </a>
+    <button type="button" class="nav-chip" id="openVaultBtnMobile">
+      <span class="ms" aria-hidden="true">lock</span>
+      <span class="vault-badge tabular" id="vaultCountMobile">0</span>
+    </button>
+  </div>
+
+  <!-- Right-Edge Brutalist Scroll Scrub Rail -->
+  <aside class="scrub-rail" aria-label="Story Scroll Progress">
+    <span class="scrub-pct tabular" id="scrubPct">00%</span>
+    <div class="scrub-track">
+      <div class="scrub-thumb" id="scrubThumb"></div>
+    </div>
+    <button type="button" class="scrub-jump is-current" data-jump="0">I</button>
+    <button type="button" class="scrub-jump" data-jump="0.46">II</button>
+    <button type="button" class="scrub-jump" data-jump="0.84">III</button>
+  </aside>
+
+  <!-- ======================================================================
+       SECTION 1: SCROLL-BASED STORYTELLING STAGE (90 Preloaded WebP Frames)
+       ====================================================================== -->
+  <section class="scroll-story" id="scroll-story" aria-label="Scroll Storytelling Stage">
+    <div class="story-sticky">
+      <!-- Progressive Chunk Preloader Progress Hairline -->
+      <div class="chunk-loader-bar" id="chunkLoaderBar">
+        <div class="chunk-loader-fill" id="chunkLoaderFill"></div>
+      </div>
+
+      <!-- Canvas Drawn Directly From Preloaded WebP Sequence Chunks -->
+      <canvas id="storyCanvas" width="1280" height="720" aria-label="Interactive luxury jewelry frame sequence"></canvas>
+
+      <div class="story-overlay">
+        <!-- Synchronized Chapter Liquid Glass Cards -->
+        <div class="chapter-stack">
+          <article class="chapter-card glass-panel is-active" data-min="0" data-max="0.34">
+            <div class="eyebrow-row">
+              <span class="eyebrow-tag">CHAPTER I — GENESIS &amp; FORGE</span>
+              <span class="progress-chip tabular" data-frame-readout>FRAME 01 / 90</span>
+            </div>
+            <h1 class="hero-display">Royal Emerald<br /><em>&amp; Heritage Gold</em></h1>
+            <p class="hero-lead">
+              Cold-hammered 24K ethically mined gold cradle holding a tension-mounted 4.02 ct D-Flawless solitaire. Scroll slowly to sculpt the light.
+            </p>
+            <div class="hero-spec-strip tabular">
+              <span>24K FAIRMINED</span>
+              <span>·</span>
+              <span>57-FACET BRILLIANT</span>
+              <span>·</span>
+              <span>GIA #74920194</span>
+            </div>
+            <div class="hero-actions">
+              <a href="#pieces" class="btn-gold">
+                EXPLORE PIECES
+                <span class="ms" aria-hidden="true">arrow_downward</span>
+              </a>
+              <button type="button" class="btn-ghost" data-jump="0.46">NEXT CHAPTER</button>
+            </div>
+          </article>
+
+          <article class="chapter-card glass-panel" data-min="0.34" data-max="0.68">
+            <div class="eyebrow-row">
+              <span class="eyebrow-tag">CHAPTER II — CELESTIAL FILIGREE</span>
+              <span class="progress-chip tabular" data-frame-readout>FRAME 42 / 90</span>
+            </div>
+            <h2 class="hero-display">Architectural<br /><em>Light Lacework</em></h2>
+            <p class="hero-lead">
+              Inspired by astronomical quadrants — 14.80 carats of individual marquise &amp; pear-cut diamonds hand-claw-set across 380 atelier hours.
+            </p>
+            <div class="hero-spec-strip tabular">
+              <span>18K YELLOW GOLD</span>
+              <span>·</span>
+              <span>14.80 TCW</span>
+              <span>·</span>
+              <span>380 ATELIER HRS</span>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn-gold" data-reserve="collar">
+                RESERVE COLLAR
+                <span class="ms" aria-hidden="true">bookmark_add</span>
+              </button>
+              <button type="button" class="btn-ghost" data-jump="0.84">CHAPTER III</button>
+            </div>
+          </article>
+
+          <article class="chapter-card glass-panel" data-min="0.68" data-max="1.01">
+            <div class="eyebrow-row">
+              <span class="eyebrow-tag">CHAPTER III — HELIOS &amp; VAULT</span>
+              <span class="progress-chip tabular" data-frame-readout>FRAME 86 / 90</span>
+            </div>
+            <h2 class="hero-display">Molten Relief<br /><em>Eternal Armor</em></h2>
+            <p class="hero-lead">
+              Sculpted hammered 24K bullion pierced with crisp channel-set baguette diamonds — numbered edition 03 of 05 worldwide.
+            </p>
+            <div class="hero-spec-strip tabular">
+              <span>NUMBERED 03 / 05</span>
+              <span>·</span>
+              <span>6.15 TCW BAGUETTES</span>
+              <span>·</span>
+              <span>₹7,35,000</span>
+            </div>
+            <div class="hero-actions">
+              <a href="#salon" class="btn-gold">
+                BOOK PRIVATE VIEWING
+                <span class="ms" aria-hidden="true">event_available</span>
+              </a>
+              <button type="button" class="btn-ghost" data-jump="0">REPLAY STORY</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Scroll-Driven SVG Facet Geometry Blueprint (Category SVG Stroke Draw-On) -->
+        <div class="stage-hud-right">
+          <div class="facet-blueprint glass-panel">
+            <svg class="facet-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <path class="facet-path" pathLength="1" d="M18,12 L46,12 L58,26 L32,56 L6,26 Z" />
+              <path class="facet-path" pathLength="1" d="M6,26 L58,26 M18,12 L24,26 L32,56 M46,12 L40,26 L32,56 M32,12 L32,56" />
+            </svg>
+            <div class="flex-safe">
+              <div class="facet-meta-title tabular" id="opticalAngleLabel">ORBIT 000° • SCINTILLATION</div>
+              <div class="facet-meta-sub">Refractive Index 2.417 • D-Flawless optical cut</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" id="scrollCue">
+        <span class="ms" aria-hidden="true">south</span>
+        SCROLL TO SCRUB FRAMES
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MAIN EDITORIAL BODY (Data Telemetry · Bento Showcase · Matrix · Salon)
+       ====================================================================== -->
+  <main class="main-content">
+    <!-- SECTION 2: DATA-DENSE TELEMETRY BAND (Category F — Sparkline, Donut, Bullet, Assay Bars) -->
+    <section class="section-wrap reveal" aria-label="Atelier Provenance Telemetry">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow-tag">01 / PROVENANCE TELEMETRY</span>
+          <h2 class="section-title">Precision in <em>Every Carat</em></h2>
+        </div>
+        <div class="pulse-dot-wrap">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>GENEVA &amp; MUMBAI ATELIER ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="telemetry-grid">
+        <!-- KPI Card 1: 3-Line Sparkline Formula -->
+        <div class="kpi-tile glass-panel">
+          <div class="kpi-top">
+            <div class="kpi-value-group">
+              <span class="kpi-big tabular">₹8,420/g</span>
+              <span class="kpi-delta tabular">+2.4%</span>
+            </div>
+            <svg class="sparkline-svg" viewBox="0 0 84 28" aria-label="30-day 24K bullion index sparkline">
+              <polyline fill="none" stroke="#34D399" stroke-width="1.8" points="2,22 16,18 30,20 44,12 58,14 72,7 82,4" />
+              <circle cx="82" cy="4" r="3" fill="#E9D5A1" />
+            </svg>
+          </div>
+          <div class="kpi-label">
+            <span>24K Fairmined Bullion Spot</span>
+            <span class="tabular">30-DAY TRAJECTORY</span>
+          </div>
+        </div>
+
+        <!-- KPI Card 2: Radial Donut Gauge -->
+        <div class="kpi-tile glass-panel">
+          <div class="donut-row">
+            <svg class="donut-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(212,175,55,0.14)" stroke-width="6" />
+              <circle cx="32" cy="32" r="24" fill="none" stroke="#D4AF37" stroke-width="6"
+                stroke-dasharray="132 151" stroke-linecap="round" transform="rotate(-90 32 32)" />
+            </svg>
+            <div class="flex-safe">
+              <div class="kpi-big tabular">380 Hrs</div>
+              <div class="kpi-label">Single collar hand-setting &amp; microscopic finish</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Card 3: Bullet Meter + 24 Micro-Assay Win Bars -->
+        <div class="kpi-tile glass-panel">
+          <div class="kpi-top">
+            <span class="kpi-big tabular">100% RJC</span>
+            <div class="assay-bars" aria-label="GIA Assay Streak">
+              <span class="assay-bar"></span><span class="assay-bar"></span><span class="assay-bar is-peak"></span>
+              <span class="assay-bar"></span><span class="assay-bar"></span><span class="assay-bar"></span>
+              <span class="assay-bar is-peak"></span><span class="assay-bar"></span><span class="assay-bar"></span>
+              <span class="assay-bar"></span><span class="assay-bar is-peak"></span><span class="assay-bar"></span>
+            </div>
+          </div>
+          <div class="bullet-track" aria-hidden="true"><div class="bullet-fill"></div></div>
+          <div class="kpi-label">
+            <span>Chain-of-Custody Verified</span>
+            <span class="tabular">ISO 9001 • GIA LAB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ASYMMETRICAL HAUTE JOAILLERIE BENTO GALLERY (Interactive Loupe + State Morph) -->
+    <section class="section-wrap reveal" id="pieces">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow-tag">02 / LES PIÈCES MAÎTRESSES</span>
+          <h2 class="section-title">Curated Architectural <em>Heirlooms</em></h2>
+        </div>
+        <p class="section-sub">
+          Hover over The Sovereign Solitaire for 2.2x optical loupe inspection, or reserve pieces directly into your Private Vault.
+        </p>
+      </div>
+
+      <div class="bento-gallery">
+        <!-- Anchor Bento Card with Interactive Macro Optical Loupe -->
+        <article class="bento-anchor glass-panel">
+          <div>
+            <div class="loupe-frame" id="loupeZone" data-src="./assets/ring.jpg">
+              <img src="./assets/ring.jpg" alt="The Sovereign Solitaire 24K brushed yellow gold ring with 4.02ct diamond" />
+              <div class="loupe-lens" id="loupeLens" aria-hidden="true"></div>
+              <span class="loupe-hint">
+                <span class="ms" aria-hidden="true">zoom_in</span>
+                OPTICAL LOUPE 2.2X
+              </span>
+            </div>
+          </div>
+          <div>
+            <div class="piece-meta tabular">OPUS NO. 09 · GIA #74920194 · AVAILABLE</div>
+            <h3 class="piece-title">The Sovereign Solitaire</h3>
+            <p class="piece-desc">
+              Brushed 24K Fairmined band with four-prong tension mount suspending a zero-inclusion 4.02 carat round brilliant diamond.
+            </p>
+            <div class="piece-footer">
+              <span class="piece-price tabular">₹11,85,000</span>
+              <button type="button" class="btn-reserve" data-reserve="ring">
+                <span class="ms" aria-hidden="true">bookmark_add</span>
+                <span class="btn-label">RESERVE IN VAULT</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Stacked Bento Cards -->
+        <div class="bento-right">
+          <article class="piece-card glass-panel">
+            <img class="piece-thumb" src="./assets/necklace.jpg" alt="Celestial Filigree Collar handcrafted yellow gold and diamond necklace" />
+            <div class="flex-safe">
+              <div class="piece-meta tabular">UNIQUE PIECE · 14.80 TCW</div>
+              <h3 class="piece-title">Celestial Filigree Collar</h3>
+              <p class="piece-desc">Openwork astronomical scrolls pierced with pear and marquise diamonds. Zero adhesive backing.</p>
+              <div class="piece-footer">
+                <span class="piece-price tabular">₹26,40,000</span>
+                <button type="button" class="btn-reserve" data-reserve="collar">
+                  <span class="ms" aria-hidden="true">bookmark_add</span>
+                  <span class="btn-label">RESERVE</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="piece-card glass-panel">
+            <img class="piece-thumb" src="./assets/bangle.jpg" alt="Chiseled Helios Bangle hammered 24K gold cuff with baguette diamonds" />
+            <div class="flex-safe">
+              <div class="piece-meta tabular">NUMBERED 03 / 05 · 6.15 TCW</div>
+              <h3 class="piece-title">Chiseled Helios Bangle</h3>
+              <p class="piece-desc">Volcanic hand-sculpted molten gold textures with precision channel-set baguette diamonds.</p>
+              <div class="piece-footer">
+                <span class="piece-price tabular">₹7,35,000</span>
+                <button type="button" class="btn-reserve" data-reserve="bangle">
+                  <span class="ms" aria-hidden="true">bookmark_add</span>
+                  <span class="btn-label">RESERVE</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CURATED SOLITAIRES MATRIX (Table Desktop -> Dense List Rows Mobile + Sheet) -->
+    <section class="section-wrap reveal" id="matrix">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow-tag">03 / LABORATORY DOSSIER</span>
+          <h2 class="section-title">Verified Vault <em>Specifications</em></h2>
+        </div>
+        <p class="section-sub">Select any creation to inspect optical grading or add directly to your viewing dossier.</p>
+      </div>
+
+      <div class="matrix-wrap glass-panel">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>PIECE / CUT</th>
+              <th>ALLOY</th>
+              <th>CARAT</th>
+              <th>CLARITY</th>
+              <th>VALUATION</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="matrixDesktopBody"></tbody>
+        </table>
+
+        <!-- Zero-scroll native list rows for viewports < 768px -->
+        <div class="matrix-mobile-list" id="matrixMobileBody"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PRIVATE SALON CONCIERGE DISPATCH -->
+    <section class="section-wrap reveal" id="salon">
+      <div class="salon-box glass-panel">
+        <div>
+          <span class="eyebrow-tag">04 / CONFIDENTIAL PROTOCOL</span>
+          <h2 class="section-title" style="margin-top:8px; margin-bottom:16px;">Reserve a Private<br /><em>Salon Viewing</em></h2>
+          <p class="section-sub" style="margin-bottom:24px;">
+            Closed-door presentations conducted by senior gemologists at our sanctuaries, or insured white-glove courier dispatch to your residence.
+          </p>
+          <div class="hero-spec-strip tabular" style="margin-bottom:0;">
+            <span>END-TO-END ENCRYPTED</span>
+            <span>·</span>
+            <span>INSURED TRANSIT</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="sanctuary-tabs" role="tablist" aria-label="Choose Sanctuary">
+            <button type="button" class="sanctuary-tab is-active" data-city="Paris Vendôme">PARIS VENDÔME</button>
+            <button type="button" class="sanctuary-tab" data-city="Geneva Rhône">GENEVA RHÔNE</button>
+            <button type="button" class="sanctuary-tab" data-city="Mumbai Kala Ghoda">MUMBAI KALA GHODA</button>
+          </div>
+
+          <form class="salon-form" id="salonForm">
+            <div class="field">
+              <label for="collectorName">COLLECTOR NAME</label>
+              <input id="collectorName" type="text" placeholder="e.g. Aarav Singhania" required />
+            </div>
+            <div class="field">
+              <label for="collectorPhone">WHATSAPP / DIRECT</label>
+              <input id="collectorPhone" type="tel" placeholder="+91 98XXX XXXXX" required />
+            </div>
+            <div class="field full">
+              <label for="pieceSelect">CREATION OF INTEREST</label>
+              <select id="pieceSelect">
+                <option value="Sovereign Solitaire (₹11,85,000)">The Sovereign Solitaire — 4.02 ct D-Flawless</option>
+                <option value="Celestial Filigree Collar (₹26,40,000)">Celestial Filigree Collar — 14.80 TCW</option>
+                <option value="Chiseled Helios Bangle (₹7,35,000)">Chiseled Helios Bangle — 6.15 TCW</option>
+              </select>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn-gold" style="width:100%;">
+                TRANSMIT SALON DISPATCH
+                <span class="ms" aria-hidden="true">send</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="dispatch-feedback" id="dispatchFeedback" aria-live="polite">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="#34D399" stroke-width="1.6" />
+              <path class="check-draw" pathLength="1" d="M7.5 12.5 L10.5 15.5 L16.5 9" stroke="#34D399" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span id="dispatchText">Salon dossier dispatched. Concierge liaison will respond within 15 minutes.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© AURELIA HERITAGE HAUTE JOAILLERIE • ISOLATED DESIGN TEST SANDBOX</span>
+    <span>VARIANT 3: ROYAL EMERALD VELVET &amp; CHAMPAGNE BRUTALIST GLASS</span>
+  </footer>
+
+  <!-- Mobile Material 3 Fixed Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="#scroll-story" class="bnav-item is-active">
+      <span class="bnav-pill"><span class="ms" aria-hidden="true">auto_awesome</span></span>
+      <span>Story</span>
+    </a>
+    <a href="#pieces" class="bnav-item">
+      <span class="bnav-pill"><span class="ms" aria-hidden="true">diamond</span></span>
+      <span>Pieces</span>
+    </a>
+    <button type="button" class="bnav-item" id="openVaultBnav">
+      <span class="bnav-pill"><span class="ms" aria-hidden="true">lock</span></span>
+      <span>Vault (<span class="tabular" id="vaultCountBnav">0</span>)</span>
+    </button>
+    <a href="#salon" class="bnav-item">
+      <span class="bnav-pill"><span class="ms" aria-hidden="true">concierge</span></span>
+      <span>Salon</span>
+    </a>
+  </nav>
+
+  <!-- Private Vault / Spec Bottom Sheet & Desktop Side Drawer -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <aside class="drawer-sheet" id="drawerSheet" aria-label="Private Vault & Dossier Sheet">
+    <div class="sheet-head">
+      <div>
+        <span class="eyebrow-tag" id="sheetEyebrow">PRIVATE VAULT</span>
+        <h3 class="piece-title" id="sheetTitle" style="margin:4px 0 0;">Selected Creations</h3>
+      </div>
+      <button type="button" class="close-btn" id="closeSheetBtn" aria-label="Close drawer">
+        <span class="ms" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div id="sheetBody"></div>
+  </aside>
+
+  <script src="./scroll-story.js"></script>
+</body>
+</html>
