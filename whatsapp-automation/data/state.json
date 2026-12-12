@@ -1,0 +1,95 @@
+{
+  "settings": {
+    "enabled": true,
+    "cooldownMinutes": 30,
+    "excludedNumbers": [],
+    "customInstructions": ""
+  },
+  "logs": [
+    {
+      "id": "log_1796640551638_78su",
+      "timestamp": "2026-12-07T10:49:11.638Z",
+      "type": "AI_REPLY",
+      "chatId": "35579592970411@lid",
+      "phone": "9592970411",
+      "pushName": "Param Vir",
+      "userMessage": "Kl ka dudh bnd krna hai",
+      "reply": "Milkman Dairy ko message karne ke liye shukriya! Aap mujhse milk rates, apna pending bill/khata pooch sakte hain, ya \"kal dudh band karo\" / \"kal dudh chalu karo\" likh sakte hain. 🥛",
+      "intent": "NONE",
+      "source": "local_rules",
+      "dryRun": false,
+      "customerFound": false
+    },
+    {
+      "id": "log_1796640530428_mic2",
+      "timestamp": "2026-12-07T10:48:50.428Z",
+      "type": "AI_REPLY",
+      "chatId": "35579592970411@lid",
+      "phone": "9592970411",
+      "pushName": "Param Vir",
+      "userMessage": "Bhai dudh nhi tujse baat krni hai",
+      "reply": "Milkman Dairy ko message karne ke liye shukriya! Aap mujhse milk rates, apna pending bill/khata pooch sakte hain, ya \"kal dudh band karo\" / \"kal dudh chalu karo\" likh sakte hain. 🥛",
+      "intent": "NONE",
+      "source": "local_rules",
+      "dryRun": false,
+      "customerFound": false
+    },
+    {
+      "id": "log_1796640516321_0wzh",
+      "timestamp": "2026-12-07T10:48:36.321Z",
+      "type": "AI_REPLY",
+      "chatId": "35579592970411@lid",
+      "phone": "9592970411",
+      "pushName": "Param Vir",
+      "userMessage": "Kua haal hai",
+      "reply": "Thank you for messaging Milkman Dairy! Ask me about our milk rates, your pending bill/khata, or say \"pause tomorrow's milk\" / \"resume tomorrow's milk\".",
+      "intent": "NONE",
+      "source": "local_rules",
+      "dryRun": false,
+      "customerFound": false
+    },
+    {
+      "id": "log_1796640506095_83u2",
+      "timestamp": "2026-12-07T10:48:26.095Z",
+      "type": "AI_REPLY",
+      "chatId": "35579592970411@lid",
+      "phone": "9592970411",
+      "pushName": "Param Vir",
+      "userMessage": "Hlo",
+      "reply": "Namaste Param Vir! Welcome to Milkman Dairy 🥛\nI can help you with:\n• Today's fresh milk & dairy rates\n• Your pending bill / khata summary\n• Pause or resume tomorrow's milk delivery (before 11 PM)",
+      "intent": "NONE",
+      "source": "local_rules",
+      "dryRun": false,
+      "customerFound": false
+    },
+    {
+      "id": "log_1796640469857_msky",
+      "timestamp": "2026-12-07T10:47:49.857Z",
+      "type": "AI_REPLY",
+      "chatId": "919999999999@c.us",
+      "phone": "9999999999",
+      "pushName": "Test Customer",
+      "userMessage": "mujhe pta krna haii owner kha hai",
+      "reply": "Thank you for messaging Milkman Dairy! Ask me about our milk rates, your pending bill/khata, or say \"pause tomorrow's milk\" / \"resume tomorrow's milk\".",
+      "intent": "NONE",
+      "source": "local_rules",
+      "dryRun": true,
+      "customerFound": false
+    },
+    {
+      "id": "log_1796640441415_6jp6",
+      "timestamp": "2026-12-07T10:47:21.415Z",
+      "type": "AI_REPLY",
+      "chatId": "919999999999@c.us",
+      "phone": "9999999999",
+      "pushName": "Test Customer",
+      "userMessage": "hlo",
+      "reply": "Namaste Test Customer! Welcome to Milkman Dairy 🥛\nI can help you with:\n• Today's fresh milk & dairy rates\n• Your pending bill / khata summary\n• Pause or resume tomorrow's milk delivery (before 11 PM)",
+      "intent": "NONE",
+      "source": "local_rules",
+      "dryRun": true,
+      "customerFound": false
+    }
+  ],
+  "humanPausedUntil": {}
+}

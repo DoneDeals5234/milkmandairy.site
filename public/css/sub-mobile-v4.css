@@ -807,4 +807,387 @@
     .sub-v4-sticky-cta:active {
         transform: scale(0.97);
     }
+
+    /* ----------------------------------------------------------------------
+     * 9. ULTRA-COMPACT MOBILE TEXT & BOX SCALE (Subscription Page Only <= 768px)
+     *    15px-20px text -> 12px | <15px text -> 8px | Boxes resized to match
+     * ---------------------------------------------------------------------- */
+    body.sub-page-v4 {
+        --mm-nav-height: 46px;
+        padding-bottom: calc(58px + var(--mm-safe-bottom, 0px)) !important;
+    }
+    body.sub-page-v4.has-sub-sticky-pay {
+        padding-bottom: calc(106px + var(--mm-safe-bottom, 0px)) !important;
+    }
+    body.sub-page-v4 .sub-container {
+        padding: 54px 8px 14px !important;
+    }
+
+    /* Navbar & User Bar */
+    body.sub-page-v4 nav.navbar {
+        min-height: 44px !important;
+        padding: 4px 10px !important;
+    }
+    body.sub-page-v4 .sub-nav .logo {
+        gap: 6px !important;
+    }
+    body.sub-page-v4 .sub-nav .logo img {
+        height: 28px !important;
+        width: 28px !important;
+    }
+    body.sub-page-v4 .sub-nav .logo span {
+        font-size: 12px !important;
+    }
+    body.sub-page-v4 .sub-nav .user-profile,
+    body.sub-page-v4 .sub-nav #userNameDisplay,
+    body.sub-page-v4 .sub-nav #authBtn {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 .sub-nav #accountNavChip {
+        padding: 3px 7px !important;
+        border-radius: 8px !important;
+    }
+    body.sub-page-v4 nav.navbar .header-cart-btn {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        border-radius: 8px !important;
+    }
+    body.sub-page-v4 .header-cart-badge {
+        font-size: 8px !important;
+        min-width: 14px !important;
+        height: 14px !important;
+    }
+
+    /* Top Plan Switcher Pills + Statement Button */
+    body.sub-page-v4 #subV4PlanActionRow {
+        gap: 5px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 #subV4PlanActionRow .sub-tab-pill,
+    body.sub-page-v4 .sub-v4-active-single-pill,
+    body.sub-page-v4 .sub-v4-statement-pill {
+        font-size: 8px !important;
+        height: 24px !important;
+        min-height: 24px !important;
+        padding: 2px 8px !important;
+        gap: 4px !important;
+    }
+    body.sub-page-v4 .sub-v4-statement-pill .material-symbols-rounded {
+        font-size: 11px !important;
+    }
+
+    /* Compact Plan Spec Strip */
+    body.sub-page-v4 #subHeroCard.white-card {
+        padding: 8px 9px !important;
+        border-radius: 11px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 #subHeroCard .sub-hero-content-wrap {
+        gap: 8px !important;
+    }
+    body.sub-page-v4 #subHeroCard .sub-hero-img-wrap {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+    }
+    body.sub-page-v4 #subHeroCard .sub-hero-title {
+        font-size: 12px !important;
+        padding-right: 54px !important;
+        margin-bottom: 2px !important;
+    }
+    body.sub-page-v4 #subHeroCard .status-badge-active {
+        font-size: 8px !important;
+        padding: 1px 6px !important;
+    }
+    body.sub-page-v4 #subHeroCard .sub-hero-pill-item,
+    body.sub-page-v4 #subHeroCard .sub-hero-pill-item.rate-highlight,
+    body.sub-page-v4 #subHeroCard .period-bar-left,
+    body.sub-page-v4 #subHeroCard .period-label,
+    body.sub-page-v4 #subHeroCard .period-dates {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 #subHeroCard .sub-hero-period-bar {
+        padding-left: 46px !important;
+        margin-top: 2px !important;
+    }
+
+    /* 4-Pill KPI Ticker */
+    body.sub-page-v4 .sub-stats-grid {
+        gap: 5px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 .sub-stat-box {
+        padding: 6px 5px !important;
+        border-radius: 9px !important;
+    }
+    body.sub-page-v4 .sub-stat-label {
+        font-size: 8px !important;
+        margin-bottom: 2px !important;
+    }
+    body.sub-page-v4 .sub-stat-num {
+        font-size: 12px !important;
+    }
+
+    /* Tomorrow Morning Toggle */
+    body.sub-page-v4 #pauseTomorrowCard.white-card {
+        padding: 7px 9px !important;
+        border-radius: 11px !important;
+        margin-bottom: 6px !important;
+        grid-template-columns: 24px minmax(0, 1fr) auto !important;
+        gap: 7px !important;
+    }
+    body.sub-page-v4 #pauseTomorrowCard::before {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 13px !important;
+    }
+    body.sub-page-v4 #pauseTomorrowCard .pause-info-col h3,
+    body.sub-page-v4 #pauseTomorrowCard .pause-info-col p {
+        font-size: 8px !important;
+        margin-bottom: 1px !important;
+    }
+    body.sub-page-v4 #togglePauseBtn {
+        font-size: 8px !important;
+        min-height: 24px !important;
+        padding: 3px 9px !important;
+    }
+
+    /* Cycle Progress */
+    body.sub-page-v4 #cycleProgressCard.white-card {
+        padding: 7px 9px !important;
+        border-radius: 10px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 .sub-progress-meta {
+        font-size: 8px !important;
+        margin-bottom: 4px !important;
+    }
+    body.sub-page-v4 .sub-progress-track {
+        height: 6px !important;
+    }
+
+    /* 7-Day Week Strip & Expandable 30-Day Grid */
+    body.sub-page-v4 #subV4WeekStripCard {
+        padding: 8px 9px !important;
+        border-radius: 11px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 .sub-v4-week-head {
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 .sub-v4-week-title,
+    body.sub-page-v4 .sub-v4-week-expand-btn,
+    body.sub-page-v4 .sub-v4-day-dow,
+    body.sub-page-v4 .sub-v4-day-num,
+    body.sub-page-v4 .sub-v4-week-legend {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 .sub-v4-week-grid {
+        gap: 4px !important;
+    }
+    body.sub-page-v4 .sub-v4-day-pill {
+        padding: 4px 2px !important;
+        border-radius: 7px !important;
+        gap: 2px !important;
+    }
+    body.sub-page-v4 .sub-v4-day-dot {
+        width: 4px !important;
+        height: 4px !important;
+    }
+    body.sub-page-v4 .sub-v4-week-legend {
+        margin-top: 6px !important;
+    }
+    body.sub-page-v4 .calendar-card-box.is-expanded-v4 {
+        padding: 8px 9px !important;
+        border-radius: 11px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 .calendar-card-box h3,
+    body.sub-page-v4 .calendar-card-box p,
+    body.sub-page-v4 .calendar-legend,
+    body.sub-page-v4 .cust-day-num,
+    body.sub-page-v4 .cust-day-date,
+    body.sub-page-v4 .cust-day-pill,
+    body.sub-page-v4 .cust-day-time {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 .cust-day-card {
+        min-height: 40px !important;
+        padding: 4px 2px !important;
+        border-radius: 7px !important;
+    }
+
+    /* Passbook & Payment Receipts */
+    body.sub-page-v4 #khataPassbookCard.white-card,
+    body.sub-page-v4 #paymentReceiptsCard.white-card {
+        padding: 8px 9px !important;
+        border-radius: 11px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 #khataPassbookCard h3,
+    body.sub-page-v4 #paymentReceiptsCard h3,
+    body.sub-page-v4 #passbookSummaryBadge,
+    body.sub-page-v4 #receiptsTotalBadge {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 #passbookSummaryBadge,
+    body.sub-page-v4 #receiptsTotalBadge {
+        padding: 2px 6px !important;
+    }
+    body.sub-page-v4 #khataPassbookCard .passbook-table-wrap,
+    body.sub-page-v4 #paymentReceiptsCard .passbook-table-wrap {
+        margin-top: 6px !important;
+    }
+    body.sub-page-v4 .passbook-table tbody {
+        gap: 5px !important;
+    }
+    body.sub-page-v4 #khataPassbookBody tr,
+    body.sub-page-v4 #paymentReceiptsBody tr {
+        padding: 5px 8px !important;
+        border-radius: 8px !important;
+        gap: 1px 6px !important;
+    }
+    body.sub-page-v4 #khataPassbookBody td,
+    body.sub-page-v4 #khataPassbookBody td *,
+    body.sub-page-v4 #paymentReceiptsBody td,
+    body.sub-page-v4 #paymentReceiptsBody td *,
+    body.sub-page-v4 .sub-v4-more-rows-btn {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 .sub-v4-more-rows-btn {
+        padding: 4px 8px !important;
+        margin-top: 5px !important;
+        border-radius: 7px !important;
+    }
+
+    /* Accordions, Live Feed, Other Subscriptions & Support */
+    body.sub-page-v4 #billDetailsCard.white-card,
+    body.sub-page-v4 #deliveryFeedSection.white-card {
+        padding: 7px 9px !important;
+        border-radius: 10px !important;
+        margin-bottom: 6px !important;
+    }
+    body.sub-page-v4 #billDetailsCard h3,
+    body.sub-page-v4 #billDetailsCard .bill-row,
+    body.sub-page-v4 #deliveryFeedSection h3,
+    body.sub-page-v4 #deliveryFeedSection .notif-title,
+    body.sub-page-v4 #deliveryFeedSection .notif-time-tag,
+    body.sub-page-v4 #deliveryFeedSection .notif-details-row {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 #billDetailsCard .bill-row {
+        padding: 4px 0 !important;
+    }
+    body.sub-page-v4 #deliveryFeedSection .feed-header-icon {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 11px !important;
+        border-radius: 7px !important;
+    }
+
+    body.sub-page-v4 #previousSubsSection {
+        margin-top: 10px !important;
+    }
+    body.sub-page-v4 #previousSubsSection h3,
+    body.sub-page-v4 #previousSubsSection h4 {
+        font-size: 12px !important;
+    }
+    body.sub-page-v4 #previousSubsSection p,
+    body.sub-page-v4 #previousSubsSection span,
+    body.sub-page-v4 #previousSubsSection div,
+    body.sub-page-v4 #previousSubsSection button {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 #previousSubsSection .sub-card-item {
+        padding: 8px 9px !important;
+        border-radius: 10px !important;
+    }
+    body.sub-page-v4 #previousSubsSection button {
+        padding: 5px 10px !important;
+        border-radius: 8px !important;
+    }
+
+    body.sub-page-v4 .support-channels-section {
+        margin-top: 4px !important;
+        padding: 0 8px 10px !important;
+    }
+    body.sub-page-v4 .support-inner-container {
+        padding: 7px 9px !important;
+        border-radius: 10px !important;
+    }
+    body.sub-page-v4 #subV4SupportCompact span {
+        font-size: 8px !important;
+    }
+    body.sub-page-v4 #subV4SupportCompact > div > span:first-child {
+        width: 22px !important;
+        height: 22px !important;
+        border-radius: 6px !important;
+    }
+    body.sub-page-v4 #subV4SupportCompact .material-symbols-rounded {
+        font-size: 13px !important;
+    }
+    body.sub-page-v4 .support-cards-grid .support-channel-card {
+        padding: 7px 9px !important;
+        border-radius: 9px !important;
+    }
+    body.sub-page-v4 .support-cards-grid * {
+        font-size: 8px !important;
+    }
+
+    /* Fallback / Loading / Empty / Error Views */
+    body.sub-page-v4 #subLoadingView h3 {
+        font-size: 12px !important;
+    }
+    body.sub-page-v4 #subLoadingView p,
+    body.sub-page-v4 #subSnapshotBanner,
+    body.sub-page-v4 #subSnapshotBanner button,
+    body.sub-page-v4 #emptySubView p,
+    body.sub-page-v4 #emptySubView a,
+    body.sub-page-v4 #emptySubView button,
+    body.sub-page-v4 #subErrorView p,
+    body.sub-page-v4 #subErrorView button {
+        font-size: 8px !important;
+    }
+
+    /* Sticky Floating ZapUPI Payment Bar */
+    body.sub-page-v4 #subV4StickyPayBar {
+        left: 8px !important;
+        right: 8px !important;
+        bottom: calc(46px + var(--mm-safe-bottom, 0px) + 5px) !important;
+        padding: 5px 8px !important;
+        border-radius: 10px !important;
+        gap: 8px !important;
+    }
+    body.sub-page-v4 .sub-v4-sticky-due {
+        font-size: 12px !important;
+    }
+    body.sub-page-v4 .sub-v4-sticky-badge {
+        font-size: 8px !important;
+        padding: 1px 5px !important;
+    }
+    body.sub-page-v4 .sub-v4-sticky-cta {
+        font-size: 8px !important;
+        padding: 4px 9px !important;
+        min-height: 26px !important;
+        border-radius: 8px !important;
+    }
+
+    /* Bottom Navigation Bar (Compact proportion on Subscription page) */
+    body.sub-page-v4 #milkmanBottomTabBar {
+        height: calc(46px + var(--mm-safe-bottom, 0px)) !important;
+        padding: 3px 4px calc(3px + var(--mm-safe-bottom, 0px)) !important;
+    }
+    body.sub-page-v4 .mm-tab-link {
+        font-size: 8px !important;
+        gap: 1px !important;
+        padding: 2px 0 !important;
+    }
+    body.sub-page-v4 .mm-tab-icon-wrap {
+        width: 30px !important;
+        height: 20px !important;
+    }
+    body.sub-page-v4 .mm-tab-link .material-symbols-rounded {
+        font-size: 15px !important;
+    }
 }

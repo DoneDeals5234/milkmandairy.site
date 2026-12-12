@@ -20,7 +20,10 @@
     async function fetchJson(pathOrUrl, options = {}) {
         const base = getApiBase();
         const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${base}${pathOrUrl}`;
-        const res = await fetch(url, options);
+        const fetchOpts = (!options.method || String(options.method).toUpperCase() === 'GET')
+            ? { cache: 'no-store', ...options }
+            : options;
+        const res = await fetch(url, fetchOpts);
         let data = null;
         try {
             data = await res.json();
@@ -67,7 +70,9 @@
         if (email) params.set('email', email);
 
         const fetchFn = async () => {
-            const data = await fetchJson(`/api/subscription/my-status?${params.toString()}`);
+            const liveParams = new URLSearchParams(params);
+            liveParams.set('_t', String(Date.now()));
+            const data = await fetchJson(`/api/subscription/my-status?${liveParams.toString()}`);
             if (!data || data.success !== true) {
                 throw new Error((data && data.error) || 'Invalid subscription payload');
             }
@@ -86,7 +91,7 @@
                 result = await window.queryClient.fetchQuery({
                     queryKey: cacheKey,
                     queryFn: fetchFn,
-                    staleTime: 25000,
+                    staleTime: 3000,
                     backgroundRevalidate: true,
                     onBackgroundUpdate: (fresh) => {
                         if (typeof onBackgroundUpdate === 'function') {

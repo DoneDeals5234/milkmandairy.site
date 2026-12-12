@@ -775,16 +775,18 @@
         }
 
         .cust-day-num {
-            font-size: 0.62rem;
-            font-weight: 700;
+            font-size: 0.56rem;
+            font-weight: 600;
             color: var(--text-muted);
+            opacity: 0.75;
             text-transform: uppercase;
         }
 
         .cust-day-date {
-            font-size: 0.78rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: var(--text-primary);
+            letter-spacing: -0.02em;
         }
 
         .cust-day-pill {
@@ -1683,6 +1685,9 @@
                     </span>
                 </div>
 
+                <!-- Date-wise Paid Summary Chips -->
+                <div id="paidDatesChipsRow" style="display: none; flex-wrap: wrap; gap: 8px; margin-top: 12px;"></div>
+
                 <div class="passbook-table-wrap">
                     <table class="passbook-table">
                         <thead>
@@ -2043,8 +2048,26 @@
             if (subErrorView) subErrorView.style.display = 'block';
         }
 
+        let subLiveSyncTimer = null;
         async function initSubscriptionPage() {
-            await loadMySubscription();
+            await loadMySubscription(true);
+            if (!subLiveSyncTimer) {
+                subLiveSyncTimer = setInterval(() => {
+                    if (!document.hidden && localStorage.getItem('milkmanUser')) {
+                        loadMySubscription(true);
+                    }
+                }, 12000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && localStorage.getItem('milkmanUser')) {
+                        loadMySubscription(true);
+                    }
+                });
+                window.addEventListener('focus', () => {
+                    if (localStorage.getItem('milkmanUser')) {
+                        loadMySubscription(true);
+                    }
+                });
+            }
         }
 
         window.loadMySubscription = async function loadMySubscription(forceRefresh = false) {
@@ -2506,17 +2529,33 @@
         function renderPaymentReceipts(sub) {
             const body = document.getElementById('paymentReceiptsBody');
             const badge = document.getElementById('receiptsTotalBadge');
+            const chipsRow = document.getElementById('paidDatesChipsRow');
             if (!body) return;
 
             const payments = sub.payments || [];
             const totalPaid = Number(sub.totalPaid || sub.totalPaidAmount || 0);
             if (badge) badge.innerText = `Total Paid: ₹${totalPaid.toLocaleString('en-IN')}`;
 
+            if (chipsRow) {
+                if (payments.length > 0) {
+                    chipsRow.style.display = 'flex';
+                    chipsRow.innerHTML = payments.slice(0, 8).map(p => {
+                        const dateOnly = p.paidAt
+                            ? new Date(Number(p.paidAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+                            : 'Verified';
+                        return `<span style="display:inline-flex;align-items:center;gap:5px;background:var(--accent-emerald-soft);color:var(--accent-emerald);border:1px solid var(--accent-emerald-border);padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;font-variant-numeric:tabular-nums;">✓ Paid ₹${Number(p.amount || 0).toLocaleString('en-IN')} on ${dateOnly}</span>`;
+                    }).join('');
+                } else {
+                    chipsRow.style.display = 'none';
+                    chipsRow.innerHTML = '';
+                }
+            }
+
             if (payments.length === 0) {
                 body.innerHTML = `
                     <tr>
                         <td colspan="5" style="text-align: center; padding: 24px 14px; color: var(--text-muted);">
-                            Abhi tak koi bill payment record nahi hua hai. Pay Now button se online UPI payment karein!
+                            Abhi tak koi bill payment record nahi hua hai. Pay Now button se online UPI payment karein ya staff ko cash/UPI dein!
                         </td>
                     </tr>
                 `;
@@ -2524,15 +2563,23 @@
             }
 
             body.innerHTML = payments.map(p => {
-                const dt = p.paidAt ? new Date(p.paidAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : 'Verified';
-                const ref = p.utr || p.txnId || 'Direct';
+                const dateOnly = p.paidAt
+                    ? new Date(Number(p.paidAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+                    : 'Verified';
+                const timeOnly = p.paidAt
+                    ? new Date(Number(p.paidAt)).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })
+                    : '';
+                const ref = p.utr || p.notes || p.txnId || 'Direct';
                 return `
                     <tr>
-                        <td><strong>${dt}</strong></td>
+                        <td>
+                            <div style="font-weight: 800; color: var(--text-primary);">Paid on ${dateOnly}</div>
+                            ${timeOnly ? `<div style="font-size: 0.74rem; color: var(--text-muted);">${timeOnly}</div>` : ''}
+                        </td>
                         <td><span style="background: var(--brand-blue-soft); color: var(--brand-blue); padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;">${p.paymentMethod || 'UPI'}</span></td>
                         <td style="font-family: monospace; color: var(--text-secondary); font-size: 0.82rem;">${ref}</td>
-                        <td><span style="background: var(--accent-emerald-soft); color: var(--accent-emerald); padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 800;">✓ SUCCESS</span></td>
-                        <td style="text-align: right; font-weight: 800; color: var(--accent-emerald);">₹${Number(p.amount || 0).toLocaleString('en-IN')}</td>
+                        <td><span style="background: var(--accent-emerald-soft); color: var(--accent-emerald); padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 800;">✓ PAID</span></td>
+                        <td style="text-align: right; font-weight: 800; color: var(--accent-emerald); font-variant-numeric: tabular-nums;">₹${Number(p.amount || 0).toLocaleString('en-IN')}</td>
                     </tr>
                 `;
             }).join('');
@@ -2584,6 +2631,15 @@
             const delMap = {};
             deliveries.forEach(d => { delMap[d.deliveryDate] = d; });
 
+            const paidByDate = {};
+            (sub.payments || []).forEach(p => {
+                if (!p.paidAt) return;
+                try {
+                    const pDate = new Date(Number(p.paidAt)).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                    paidByDate[pDate] = (paidByDate[pDate] || 0) + Number(p.amount || 0);
+                } catch (_) {}
+            });
+
             const isRegular = (sub.billingMode || 'PREPAID_CYCLE') === 'REGULAR_RUNNING';
             const totalDays = isRegular ? 30 : (sub.totalDays || 30);
             const baseDate = sub.startDate ? new Date(sub.startDate) : new Date();
@@ -2597,6 +2653,7 @@
                 const dayNum = i + 1;
                 const dateLabel = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
                 const record = delMap[dStr];
+                const paidAmtOnDay = paidByDate[dStr] || 0;
                 const status = record ? record.status : null;
                 const qty = record && record.quantityDelivered ? record.quantityDelivered : (sub.dailyQuantity || '1L');
                 const time = record && record.deliveryTime ? record.deliveryTime : '';
@@ -2617,14 +2674,20 @@
                     cardClass = 'today-pending'; pillClass = 'pill-today'; pillText = 'Today';
                 }
 
+                const paidBadgeHtml = paidAmtOnDay > 0
+                    ? `<div style="margin-top:3px;font-size:0.65rem;font-weight:800;color:#047857;background:#DCFCE7;border-radius:6px;padding:1px 5px;display:inline-block;">💰 Paid ₹${Math.round(paidAmtOnDay).toLocaleString('en-IN')}</div>`
+                    : '';
+                const toastMsg = `${status === 'DELIVERED' ? `${qty} Delivered${dayAmt} (${time})` : pillText}${paidAmtOnDay > 0 ? ` • Paid ₹${Math.round(paidAmtOnDay)} on ${dateLabel}` : ''}`;
+
                 if (isToday) cardClass += ' today';
 
                 html += `
-                    <div class="cust-day-card ${cardClass}" onclick="showDayToast(${dayNum}, '${dateLabel}', '${status === 'DELIVERED' ? `${qty} Delivered${dayAmt} (${time})` : pillText}')">
-                        <div class="cust-day-num">Day ${dayNum}</div>
+                    <div class="cust-day-card ${cardClass}" onclick="showDayToast(${dayNum}, '${dateLabel}', '${toastMsg.replace(/'/g, "\\'")}')">
                         <div class="cust-day-date">${dateLabel}</div>
+                        <div class="cust-day-num">Day ${dayNum}</div>
                         <span class="cust-day-pill ${pillClass}">${pillText}</span>
                         ${timeNote}
+                        ${paidBadgeHtml}
                     </div>
                 `;
             }

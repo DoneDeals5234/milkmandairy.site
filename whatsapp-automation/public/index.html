@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milkman Dairy — WhatsApp AI Control Panel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230066FF'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='18' font-weight='bold' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-focus: #0066FF;
+      --primary: #0066FF;
+      --primary-hover: #0052CC;
+      --primary-soft: #EFF6FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --rose: #DC2626;
+      --rose-soft: #FEF2F2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .material-symbols-rounded {
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    /* Layout */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, #2563EB 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 102, 255, 0.25);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .pill.online {
+      background: var(--emerald-soft);
+      border-color: #A7F3D0;
+      color: var(--emerald);
+    }
+    .pill.online .pill-dot { background: var(--emerald); }
+
+    .pill.warn {
+      background: var(--amber-soft);
+      border-color: #FDE68A;
+      color: var(--amber);
+    }
+    .pill.warn .pill-dot { background: var(--amber); }
+
+    .pill.offline {
+      background: var(--rose-soft);
+      border-color: #FECACA;
+      color: var(--rose);
+    }
+    .pill.offline .pill-dot { background: var(--rose); }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    /* Top summary strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .metric-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .metric-icon.emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    /* Main 2-col layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card-title-wrap .material-symbols-rounded {
+      color: var(--primary);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      padding: 20px 22px;
+    }
+
+    /* Controls & Inputs */
+    .field {
+      margin-bottom: 18px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: background-color 0.2s ease;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: transform 0.2s ease;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    input:checked + .slider {
+      background-color: var(--emerald);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Chips for excluded numbers */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+    }
+    .chip-remove:hover {
+      color: var(--rose);
+    }
+
+    /* QR Box */
+    .qr-panel {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .qr-frame {
+      width: 176px;
+      height: 176px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      flex-shrink: 0;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .qr-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* Chat Simulator */
+    .chat-box {
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      min-height: 240px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg.system {
+      align-self: center;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #FDE68A;
+      font-size: 12px;
+      font-weight: 500;
+      max-width: 100%;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      margin-top: 4px;
+      opacity: 0.72;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Logs Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-ai { background: var(--primary-soft); color: var(--primary); }
+    .badge-fallback { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-pause { background: var(--amber-soft); color: var(--amber); }
+    .badge-skip { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+      .container {
+        padding: 16px;
+        gap: 16px;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .metric-card {
+        padding: 12px 14px;
+      }
+      .card-header, .card-body {
+        padding: 16px;
+      }
+      .input-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="material-symbols-rounded">smart_toy</span>
+        </div>
+        <div>
+          <h1 class="brand-title">Milkman WhatsApp AI</h1>
+          <div class="brand-sub">Automated Customer Support &amp; Khata Assistant</div>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span id="waStatusPill" class="pill warn">
+          <span class="pill-dot"></span>
+          <span id="waStatusText">Checking WhatsApp...</span>
+        </span>
+        <span id="geminiPill" class="pill">
+          <span class="pill-dot"></span>
+          <span id="geminiText">Gemini: Checking...</span>
+        </span>
+        <button id="refreshBtn" class="btn btn-outline" type="button">
+          <span class="material-symbols-rounded">refresh</span>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Metrics -->
+    <section class="metrics-grid" aria-label="System Overview">
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">AI Auto-Reply</div>
+          <div id="metricAiState" class="metric-value">—</div>
+        </div>
+        <div class="metric-icon emerald">
+          <span class="material-symbols-rounded">bolt</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">Takeover Cooldown</div>
+          <div id="metricCooldown" class="metric-value tabular">—</div>
+        </div>
+        <div class="metric-icon">
+          <span class="material-symbols-rounded">timer</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">Excluded Numbers</div>
+          <div id="metricExcluded" class="metric-value tabular">0</div>
+        </div>
+        <div class="metric-icon">
+          <span class="material-symbols-rounded">block</span>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="metric-label">Server Uptime</div>
+          <div id="metricUptime" class="metric-value tabular">0s</div>
+        </div>
+        <div class="metric-icon">
+          <span class="material-symbols-rounded">schedule</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left Column: WhatsApp Link + Settings -->
+      <div class="col-stack">
+        <!-- WhatsApp Connection / QR Card -->
+        <section class="card" aria-labelledby="waCardTitle">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="material-symbols-rounded">qr_code_2</span>
+              <h2 id="waCardTitle" class="card-title">WhatsApp Connection</h2>
+            </div>
+            <span id="waStateBadge" class="badge badge-skip">INITIALIZING</span>
+          </div>
+          <div class="card-body">
+            <div class="qr-panel">
+              <div id="qrBox" class="qr-frame">
+                <span style="color: var(--text-muted); font-size: 12px; text-align: center;">Waiting for status...</span>
+              </div>
+              <div class="qr-info">
+                <h3 id="qrHeadline" style="font-size: 15px; font-weight: 600; margin-bottom: 6px;">Checking WhatsApp session</h3>
+                <p id="qrSubtext" style="margin: 0; color: var(--text-secondary); font-size: 13px;">
+                  When WhatsApp is not linked, scan the QR code from WhatsApp &rarr; Linked Devices on your phone.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI Settings Card -->
+        <section class="card" aria-labelledby="settingsCardTitle">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="material-symbols-rounded">tune</span>
+              <h2 id="settingsCardTitle" class="card-title">AI Behavior &amp; Safeguards</h2>
+            </div>
+            <button id="saveSettingsBtn" class="btn btn-primary" type="button">
+              <span class="material-symbols-rounded">save</span>
+              Save Settings
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight: 600; color: var(--text-primary);">Global AI Auto-Reply</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Turn off to pause all automatic WhatsApp replies immediately.</div>
+              </div>
+              <label class="switch" aria-label="Toggle Global AI Auto-Reply">
+                <input id="aiEnabledToggle" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="cooldownInput">
+                <span>Human-Takeover Cooldown (minutes)</span>
+              </label>
+              <input id="cooldownInput" class="input tabular" type="number" min="1" max="1440" value="30" />
+              <div class="field-hint">When you reply manually from your phone, AI pauses for this customer for this duration.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="excludedInput">
+                <span>Excluded Numbers (AI Never Replies)</span>
+              </label>
+              <div class="input-row">
+                <input id="excludedInput" class="input tabular" type="text" placeholder="e.g. 9876543210" />
+                <button id="addExcludedBtn" class="btn btn-outline" type="button">Add Number</button>
+              </div>
+              <div id="excludedChips" class="chips"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="customPromptInput">
+                <span>Custom Shop Instructions</span>
+              </label>
+              <textarea id="customPromptInput" class="textarea" placeholder="e.g. Morning delivery runs 5:30 AM to 8:00 AM. Always greet politely in customer's language."></textarea>
+              <div class="field-hint">Appended to Gemini system instructions for every customer reply.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Test Chat Simulator -->
+      <div class="col-stack">
+        <section class="card" aria-labelledby="simCardTitle">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="material-symbols-rounded">forum</span>
+              <h2 id="simCardTitle" class="card-title">Live Test Chat Simulator</h2>
+            </div>
+            <span class="badge badge-ai">Dry-Run (No Real WA Sent)</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label class="field-label" for="simPhoneInput">Test Customer Phone (10-digit)</label>
+              <input id="simPhoneInput" class="input tabular" type="text" value="9999999999" placeholder="10-digit customer phone" />
+            </div>
+
+            <div id="chatBox" class="chat-box" aria-live="polite">
+              <div class="msg system">
+                Send a test message below (e.g. "Aaj milk rate kya hai?", "Mera pending bill kitna hai?", or "Kal dudh band kar do") to preview the AI reply.
+              </div>
+            </div>
+
+            <form id="simForm" class="input-row">
+              <input id="simMsgInput" class="input" type="text" placeholder="Type a customer message..." required />
+              <button id="simSendBtn" class="btn btn-emerald" type="submit">
+                <span class="material-symbols-rounded">send</span>
+                Test Reply
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width: Live AI Reply Logs -->
+    <section class="card" aria-labelledby="logsCardTitle">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="material-symbols-rounded">receipt_long</span>
+          <h2 id="logsCardTitle" class="card-title">Recent AI Activity &amp; Takeover Logs</h2>
+        </div>
+        <span id="logsCountBadge" class="badge badge-skip tabular">0 entries</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Customer</th>
+              <th>Type / Source</th>
+              <th>Incoming Message</th>
+              <th>AI Reply / Action</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">
+                No activity logged yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const state = {
+        excludedNumbers: [],
+        settingsLoaded: false
+      };
+
+      const el = {
+        waStatusPill: document.getElementById('waStatusPill'),
+        waStatusText: document.getElementById('waStatusText'),
+        geminiPill: document.getElementById('geminiPill'),
+        geminiText: document.getElementById('geminiText'),
+        waStateBadge: document.getElementById('waStateBadge'),
+        qrBox: document.getElementById('qrBox'),
+        qrHeadline: document.getElementById('qrHeadline'),
+        qrSubtext: document.getElementById('qrSubtext'),
+        metricAiState: document.getElementById('metricAiState'),
+        metricCooldown: document.getElementById('metricCooldown'),
+        metricExcluded: document.getElementById('metricExcluded'),
+        metricUptime: document.getElementById('metricUptime'),
+        aiEnabledToggle: document.getElementById('aiEnabledToggle'),
+        cooldownInput: document.getElementById('cooldownInput'),
+        excludedInput: document.getElementById('excludedInput'),
+        addExcludedBtn: document.getElementById('addExcludedBtn'),
+        excludedChips: document.getElementById('excludedChips'),
+        customPromptInput: document.getElementById('customPromptInput'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        simForm: document.getElementById('simForm'),
+        simPhoneInput: document.getElementById('simPhoneInput'),
+        simMsgInput: document.getElementById('simMsgInput'),
+        simSendBtn: document.getElementById('simSendBtn'),
+        chatBox: document.getElementById('chatBox'),
+        logsTableBody: document.getElementById('logsTableBody'),
+        logsCountBadge: document.getElementById('logsCountBadge'),
+        toast: document.getElementById('toast')
+      };
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatUptime(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        if (s < 60) return s + 's';
+        const m = Math.floor(s / 60);
+        if (m < 60) return m + 'm ' + (s % 60) + 's';
+        const h = Math.floor(m / 60);
+        return h + 'h ' + (m % 60) + 'm';
+      }
+
+      function renderExcludedChips() {
+        el.metricExcluded.textContent = String(state.excludedNumbers.length);
+        if (!state.excludedNumbers.length) {
+          el.excludedChips.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">No excluded numbers.</span>';
+          return;
+        }
+        el.excludedChips.innerHTML = state.excludedNumbers.map((num, idx) => `
+          <span class="chip tabular">
+            ${escapeHtml(num)}
+            <button type="button" class="chip-remove" data-idx="${idx}" aria-label="Remove ${escapeHtml(num)}">
+              <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+            </button>
+          </span>
+        `).join('');
+      }
+
+      el.excludedChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-remove');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        if (!Number.isNaN(idx)) {
+          state.excludedNumbers.splice(idx, 1);
+          renderExcludedChips();
+        }
+      });
+
+      el.addExcludedBtn.addEventListener('click', () => {
+        const raw = el.excludedInput.value.replace(/\D/g, '');
+        if (raw.length < 10) {
+          showToast('Enter at least 10 digits');
+          return;
+        }
+        const num10 = raw.slice(-10);
+        if (!state.excludedNumbers.includes(num10)) {
+          state.excludedNumbers.push(num10);
+          renderExcludedChips();
+        }
+        el.excludedInput.value = '';
+      });
+
+      async function fetchStatus() {
+        try {
+          const res = await fetch('/api/status');
+          const data = await res.json();
+          const wa = data.whatsapp || {};
+          const ready = Boolean(wa.ready);
+          const qrDataUrl = wa.qrDataUrl || wa.qrImage || null;
+
+          el.metricUptime.textContent = formatUptime(data.uptimeSeconds);
+
+          if (data.geminiConfigured) {
+            el.geminiPill.className = 'pill online';
+            el.geminiText.textContent = 'Gemini AI: Connected';
+          } else {
+            el.geminiPill.className = 'pill warn';
+            el.geminiText.textContent = 'Gemini Key Missing (Smart Fallback)';
+          }
+
+          if (ready) {
+            el.waStatusPill.className = 'pill online';
+            el.waStatusText.textContent = 'WhatsApp: Connected';
+            el.waStateBadge.className = 'badge badge-fallback';
+            el.waStateBadge.textContent = 'CONNECTED';
+            el.qrHeadline.textContent = 'WhatsApp Web Linked & Ready';
+            el.qrSubtext.textContent = wa.phone ? ('Connected number: ' + wa.phone) : 'Listening for incoming customer messages.';
+            el.qrBox.innerHTML = '<span class="material-symbols-rounded" style="font-size:48px; color:var(--emerald);">verified</span>';
+          } else if (qrDataUrl) {
+            el.waStatusPill.className = 'pill warn';
+            el.waStatusText.textContent = 'WhatsApp: Scan QR';
+            el.waStateBadge.className = 'badge badge-pause';
+            el.waStateBadge.textContent = 'QR READY';
+            el.qrHeadline.textContent = 'Scan QR Code to Link WhatsApp';
+            el.qrSubtext.textContent = 'Open WhatsApp on your phone -> Linked Devices -> Link a Device.';
+            el.qrBox.innerHTML = `<img src="${escapeHtml(qrDataUrl)}" alt="WhatsApp QR Code" />`;
+          } else {
+            el.waStatusPill.className = 'pill offline';
+            el.waStatusText.textContent = wa.statusText || 'WhatsApp: Disconnected';
+            el.waStateBadge.className = 'badge badge-skip';
+            el.waStateBadge.textContent = (wa.state || 'OFFLINE').toUpperCase();
+            el.qrHeadline.textContent = 'WhatsApp Client Not Linked';
+            el.qrSubtext.textContent = wa.error || 'Waiting for QR code or WhatsApp initialization.';
+            el.qrBox.innerHTML = '<span class="material-symbols-rounded" style="font-size:40px; color:var(--text-muted);">link_off</span>';
+          }
+        } catch (err) {
+          el.waStatusPill.className = 'pill offline';
+          el.waStatusText.textContent = 'Server Offline';
+        }
+      }
+
+      async function fetchSettings() {
+        try {
+          const res = await fetch('/api/settings');
+          const s = await res.json();
+          el.aiEnabledToggle.checked = Boolean(s.enabled);
+          el.cooldownInput.value = Number(s.cooldownMinutes) || 30;
+          el.customPromptInput.value = s.customInstructions || '';
+          state.excludedNumbers = Array.isArray(s.excludedNumbers) ? [...s.excludedNumbers] : [];
+          renderExcludedChips();
+          el.metricAiState.textContent = s.enabled ? 'Active' : 'Paused';
+          el.metricCooldown.textContent = (Number(s.cooldownMinutes) || 30) + 'm';
+          state.settingsLoaded = true;
+        } catch (err) {
+          showToast('Failed to load settings');
+        }
+      }
+
+      el.saveSettingsBtn.addEventListener('click', async () => {
+        el.saveSettingsBtn.disabled = true;
+        try {
+          const payload = {
+            enabled: el.aiEnabledToggle.checked,
+            cooldownMinutes: Math.max(1, Number(el.cooldownInput.value) || 30),
+            excludedNumbers: state.excludedNumbers,
+            customInstructions: el.customPromptInput.value.trim()
+          };
+          const res = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Save failed');
+          const saved = await res.json();
+          el.metricAiState.textContent = saved.enabled ? 'Active' : 'Paused';
+          el.metricCooldown.textContent = saved.cooldownMinutes + 'm';
+          showToast('Settings saved');
+        } catch (err) {
+          showToast('Error saving settings');
+        } finally {
+          el.saveSettingsBtn.disabled = false;
+        }
+      });
+
+      function appendChatBubble(kind, text, metaText) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + kind;
+        div.innerHTML = `<div>${escapeHtml(text)}</div>` + (metaText ? `<div class="msg-meta">${escapeHtml(metaText)}</div>` : '');
+        el.chatBox.appendChild(div);
+        el.chatBox.scrollTop = el.chatBox.scrollHeight;
+      }
+
+      el.simForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = el.simPhoneInput.value.trim() || '9999999999';
+        const message = el.simMsgInput.value.trim();
+        if (!message) return;
+
+        appendChatBubble('user', message, 'Phone: ' + phone);
+        el.simMsgInput.value = '';
+        el.simSendBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, message })
+          });
+          const data = await res.json();
+          if (data.replied === false && !data.reply) {
+            appendChatBubble('system', 'AI skipped reply (' + (data.reason || 'disabled or paused') + ')');
+          } else {
+            const meta = [
+              data.source ? ('Source: ' + data.source) : '',
+              data.intent ? ('Intent: ' + data.intent) : ''
+            ].filter(Boolean).join(' • ');
+            appendChatBubble('bot', data.reply || '(empty reply)', meta);
+          }
+          fetchLogs();
+        } catch (err) {
+          appendChatBubble('system', 'Test request failed: ' + err.message);
+        } finally {
+          el.simSendBtn.disabled = false;
+        }
+      });
+
+      async function fetchLogs() {
+        try {
+          const res = await fetch('/api/logs');
+          const data = await res.json();
+          const logs = Array.isArray(data.logs) ? data.logs : (Array.isArray(data) ? data : []);
+          el.logsCountBadge.textContent = logs.length + (logs.length === 1 ? ' entry' : ' entries');
+
+          if (!logs.length) {
+            el.logsTableBody.innerHTML = `
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">
+                  No activity logged yet.
+                </td>
+              </tr>`;
+            return;
+          }
+
+          el.logsTableBody.innerHTML = logs.slice(0, 50).map((item) => {
+            const timeStr = item.timestamp ? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+            const source = item.source || item.type || 'ai';
+            const sourceLower = (source + ' ' + (item.type || '')).toLowerCase();
+            let badgeClass = 'badge-ai';
+            if (sourceLower.includes('pause') || sourceLower.includes('human') || sourceLower.includes('takeover')) badgeClass = 'badge-pause';
+            else if (sourceLower.includes('fallback') || sourceLower.includes('rule')) badgeClass = 'badge-fallback';
+            else if (sourceLower.includes('skip') || sourceLower.includes('ignored')) badgeClass = 'badge-skip';
+
+            const customerLabel = item.pushName
+              ? `${item.pushName} (${item.phone || item.chatId || '—'})`
+              : (item.phone || item.chatId || '—');
+            const incomingText = item.userMessage || item.incoming || item.message
+              || (item.type === 'HUMAN_TAKEOVER' ? '(Manual reply from phone)' : '—');
+            const replyText = item.reply
+              || (item.type === 'HUMAN_TAKEOVER' ? ('AI paused for ' + (item.cooldownMinutes || 30) + 'm') : '')
+              || item.action || item.reason || '—';
+
+            return `
+              <tr>
+                <td class="tabular" style="white-space:nowrap; color:var(--text-muted);">${escapeHtml(timeStr)}</td>
+                <td class="tabular" style="white-space:nowrap; font-weight:600;">${escapeHtml(customerLabel)}</td>
+                <td><span class="badge ${badgeClass}">${escapeHtml(source)}</span></td>
+                <td style="max-width:260px; overflow-wrap:anywhere;">${escapeHtml(incomingText)}</td>
+                <td style="max-width:340px; overflow-wrap:anywhere;">${escapeHtml(replyText)}</td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          // silent retry on next poll
+        }
+      }
+
+      el.refreshBtn.addEventListener('click', () => {
+        fetchStatus();
+        fetchSettings();
+        fetchLogs();
+        showToast('Refreshed');
+      });
+
+      fetchStatus();
+      fetchSettings();
+      fetchLogs();
+      setInterval(fetchStatus, 5000);
+      setInterval(fetchLogs, 6000);
+    })();
+  </script>
+</body>
+</html>

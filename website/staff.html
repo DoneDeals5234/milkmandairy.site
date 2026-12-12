@@ -12,7 +12,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <style>
         body {
@@ -20,23 +22,290 @@
             margin: 0;
             padding: 0;
             display: flex;
+            min-height: 100vh;
             height: 100vh;
         }
 
-        /* Login Screen */
+        /* Security Gate Warning Modal Overlay (Stitch Design) */
         #loginScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(0, 102, 255, 0.22), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.18), transparent 45%),
+                rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        body.staff-authenticated #loginScreen {
+            display: none !important;
+        }
+
+        .staff-gate-modal {
+            width: 100%;
+            max-width: 376px;
+            background: #ffffff;
+            border-radius: 22px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 24px 60px -12px rgba(2, 6, 23, 0.65);
+            overflow: hidden;
+            animation: gatePopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes gatePopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.94) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .staff-gate-modal.shake {
+            animation: gateShake 0.35s ease;
+        }
+
+        @keyframes gateShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            50% {
+                transform: translateX(8px);
+            }
+
+            75% {
+                transform: translateX(-5px);
+            }
+        }
+
+        .staff-gate-banner {
+            background: linear-gradient(90deg, #FFFBEB 0%, #FFF7ED 50%, #FFF1F2 100%);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .staff-gate-banner span {
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            color: #BE123C;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .staff-gate-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .staff-gate-badge-wrap {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .staff-gate-logo-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: #EFF6FF;
+            border: 1px solid #DBEAFE;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 102, 255, 0.08);
+        }
+
+        .staff-gate-lock-dot {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: #0F172A;
+            border: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .staff-gate-title {
+            margin: 0 0 6px;
+            font-size: 1.32rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        .staff-gate-sub {
+            margin: 0 0 20px;
+            font-size: 0.85rem;
+            color: #64748B;
+            line-height: 1.45;
+            max-width: 290px;
+        }
+
+        .staff-pin-field-wrap {
+            position: relative;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .staff-pin-icon-left {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            pointer-events: none;
+            display: flex;
+        }
+
+        .staff-pin-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 44px;
+            box-sizing: border-box;
+            background: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 12px;
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+            color: #0F172A;
+            outline: none;
+            transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .staff-pin-input:focus {
+            background: #ffffff;
+            border-color: #0066FF;
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.12);
+        }
+
+        .staff-pin-eye-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            color: #64748B;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .staff-gate-hint {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 251, 235, 0.85);
+            border: 1px solid rgba(253, 230, 138, 0.9);
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            margin-bottom: 18px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #92400E;
+            line-height: 1.35;
+        }
+
+        .staff-gate-hint.is-error {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #B91C1C;
+        }
+
+        .staff-gate-submit-btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: #0066FF;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px -4px rgba(0, 102, 255, 0.45);
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            margin-bottom: 14px;
+        }
+
+        .staff-gate-submit-btn:hover {
+            background: #0052CC;
+        }
+
+        .staff-gate-submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .staff-gate-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748B;
+            text-decoration: none;
+            padding: 8px 12px;
+            min-height: 36px;
+            border-radius: 8px;
+        }
+
+        .staff-gate-back-link:hover {
+            color: #0F172A;
+            background: #F1F5F9;
+        }
+
+        /* Dashboard Layout — strictly hidden until authenticated */
+        #dashboardScreen {
+            display: none !important;
             width: 100%;
             height: 100%;
         }
 
-        /* Dashboard Layout */
-        #dashboardScreen {
-            display: none;
-            width: 100%;
-            height: 100%;
+        body.staff-authenticated #dashboardScreen {
+            display: flex !important;
         }
 
         .sidebar {
@@ -48,6 +317,8 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            overflow-y: auto;
+            box-sizing: border-box;
         }
 
         .sidebar h2 {
@@ -63,12 +334,22 @@
             transition: all 0.3s;
             color: var(--text-light);
             font-weight: 500;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
         }
 
         .nav-item:hover,
         .nav-item.active {
             background: var(--primary-color);
             color: var(--bg-color);
+        }
+
+        /* Override global style.css body:not(.page-account) #logoutBtn rule */
+        body .sidebar #logoutBtn {
+            display: flex !important;
         }
 
         .content-area {
@@ -89,19 +370,247 @@
             background: #ffffff;
             border: 1px solid #E2E8F0;
             border-radius: 16px;
-            padding: 25px;
+            padding: 24px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
         }
 
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 16px;
         }
 
         .full-width {
             grid-column: span 2;
+        }
+
+        /* --- Unified Modern Staff Form Controls (Fixes raw browser textareas/selects) --- */
+        .section h2 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0 0 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .staff-section-sub {
+            margin: 0 0 20px;
+            color: #64748B;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+
+        .card h3 {
+            margin: 0 0 4px;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .card-sub {
+            margin: 0 0 16px;
+            font-size: 0.82rem;
+            color: #64748B;
+        }
+
+        .content-area .input-group {
+            margin-bottom: 0;
+        }
+
+        .content-area .input-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .content-area input[type="text"],
+        .content-area input[type="number"],
+        .content-area input[type="url"],
+        .content-area input[type="tel"],
+        .content-area textarea,
+        .content-area select {
+            width: 100%;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #0F172A;
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 10px 13px;
+            outline: none;
+            transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .content-area textarea {
+            min-height: 92px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .content-area input:focus,
+        .content-area textarea:focus,
+        .content-area select:focus {
+            background: #FFFFFF;
+            border-color: #0066FF;
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
+        }
+
+        .content-area .btn-primary {
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* --- Campaign Manager 2-Column Layout & Live Preview --- */
+        .campaign-grid-2col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+
+        .campaign-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .campaign-pill {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .campaign-pill.wa {
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
+        }
+
+        .campaign-pill.push {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .campaign-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .campaign-preset-chip {
+            border: 1px solid #E2E8F0;
+            background: #F8FAFC;
+            color: #334155;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .campaign-preset-chip:hover {
+            background: #EFF6FF;
+            border-color: #93C5FD;
+            color: #1D4ED8;
+        }
+
+        .campaign-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            font-size: 0.74rem;
+            color: #64748B;
+        }
+
+        .campaign-preview-box {
+            margin-top: 14px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .campaign-preview-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748B;
+            margin-bottom: 8px;
+        }
+
+        .wa-bubble-preview {
+            background: #DCF8C6;
+            color: #0F172A;
+            border-radius: 10px 10px 10px 2px;
+            padding: 9px 12px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .push-banner-preview {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .push-banner-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            object-fit: contain;
+            background: #EFF6FF;
+            padding: 3px;
+            flex-shrink: 0;
+        }
+
+        .push-banner-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0 0 2px;
+        }
+
+        .push-banner-body {
+            font-size: 0.76rem;
+            color: #475569;
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        @media (max-width: 960px) {
+            .campaign-grid-2col {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* --- Custom Popup Styles --- */
@@ -111,9 +620,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.45);
             backdrop-filter: blur(4px);
-            z-index: 9999;
+            z-index: 100020;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -374,7 +883,7 @@
 
         .days-grid-30 {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
             gap: 10px;
             margin-top: 15px;
         }
@@ -466,38 +975,45 @@
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
         }
+
         .mobile-header-brand {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         .mobile-logo-img {
             height: 38px;
             width: 38px;
             object-fit: contain;
         }
+
         .mobile-brand-meta {
             display: flex;
             flex-direction: column;
         }
+
         .mobile-brand-title {
             font-size: 1.05rem;
             font-weight: 800;
             color: #0F172A;
             line-height: 1.1;
         }
+
         .mobile-staff-badge {
             font-size: 0.72rem;
             font-weight: 700;
             color: #16A34A;
         }
+
         .mobile-header-actions {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         .mobile-menu-toggle-btn {
             background: #F1F5F9;
             border: 1px solid #CBD5E1;
@@ -530,6 +1046,7 @@
             justify-content: space-around;
             align-items: center;
         }
+
         .bottom-nav-item {
             flex: 1;
             height: 100%;
@@ -546,17 +1063,21 @@
             -webkit-tap-highlight-color: transparent;
             padding: 4px 0;
         }
+
         .bottom-nav-item .b-nav-icon {
             font-size: 1.25rem;
             line-height: 1;
         }
+
         .bottom-nav-item .b-nav-label {
             font-size: 0.7rem;
             font-weight: 700;
         }
+
         .bottom-nav-item.active {
             color: #0066FF;
         }
+
         .bottom-nav-item.active .b-nav-label {
             color: #0066FF;
             font-weight: 800;
@@ -571,6 +1092,7 @@
             gap: 6px;
             margin-bottom: 16px;
         }
+
         .modal-mode-tab {
             flex: 1;
             padding: 9px 12px;
@@ -584,10 +1106,11 @@
             text-align: center;
             transition: all 0.15s ease;
         }
+
         .modal-mode-tab.active {
             background: #FFFFFF;
             color: #0066FF;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
         }
 
         /* Custom Plan Builder Section in Modal */
@@ -601,10 +1124,12 @@
             flex-direction: column;
             gap: 12px;
         }
+
         .staff-milk-toggle-row {
             display: flex;
             gap: 10px;
         }
+
         .staff-milk-card {
             flex: 1;
             border: 2px solid #CBD5E1;
@@ -615,15 +1140,18 @@
             text-align: center;
             transition: all 0.2s ease;
         }
+
         .staff-milk-card.active {
             border-color: #0066FF;
             background: #EFF6FF;
         }
+
         .staff-milk-title {
             font-weight: 800;
             font-size: 0.95rem;
             color: #0F172A;
         }
+
         .staff-milk-rate {
             font-size: 0.8rem;
             color: #0066FF;
@@ -636,6 +1164,7 @@
             gap: 6px;
             flex-wrap: wrap;
         }
+
         .staff-qty-pill {
             padding: 6px 10px;
             border-radius: 8px;
@@ -646,6 +1175,7 @@
             font-weight: 700;
             cursor: pointer;
         }
+
         .staff-qty-pill.active {
             background: #0066FF;
             border-color: #0066FF;
@@ -665,22 +1195,321 @@
             gap: 10px;
             margin-top: 10px;
         }
+
         .preview-left strong {
             display: block;
             font-size: 0.98rem;
             color: #0F172A;
         }
+
         .preview-left span {
             font-size: 0.82rem;
             color: #475569;
         }
+
         .preview-right {
             text-align: right;
         }
+
         .preview-price {
             font-size: 1.35rem;
             font-weight: 800;
             color: #0066FF;
+        }
+
+        /* --- Payment Manager Modal (Stitch Design) --- */
+        .pm-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 14px;
+            padding: 12px 8px;
+            margin: 14px 0 18px;
+        }
+
+        .pm-summary-cell {
+            text-align: center;
+            padding: 0 6px;
+            border-right: 1px solid #E2E8F0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pm-summary-cell:last-child {
+            border-right: none;
+        }
+
+        .pm-summary-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748B;
+            letter-spacing: 0.04em;
+            margin-bottom: 3px;
+        }
+
+        .pm-summary-val {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .pm-amount-wrap {
+            position: relative;
+        }
+
+        .pm-rupee-prefix {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #64748B;
+            pointer-events: none;
+        }
+
+        .pm-amount-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px 0 34px !important;
+            font-size: 1.25rem !important;
+            font-weight: 800 !important;
+            font-variant-numeric: tabular-nums;
+            border: 1.5px solid #CBD5E1 !important;
+            border-radius: 10px !important;
+            box-sizing: border-box;
+        }
+
+        .pm-chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .pm-chip {
+            min-height: 38px;
+            padding: 6px 12px;
+            border-radius: 9px;
+            border: 1px solid #CBD5E1;
+            background: #ffffff;
+            color: #0F172A;
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pm-chip.active {
+            background: #DBEAFE;
+            border-color: #0066FF;
+            color: #0052CC;
+        }
+
+        .pm-method-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            padding: 4px;
+            background: #F1F5F9;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+        }
+
+        .pm-method-pill {
+            min-height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #475569;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pm-method-pill.active {
+            background: #0066FF;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 102, 255, 0.25);
+        }
+
+        .pm-wa-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .pm-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            border: none;
+            background: #CBD5E1;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .pm-switch[aria-checked="true"] {
+            background: #059669;
+        }
+
+        .pm-switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        .pm-switch[aria-checked="true"] .pm-switch-knob {
+            transform: translateX(20px);
+        }
+
+        .pm-save-btn {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 10px;
+            background: #059669;
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+            margin-top: 8px;
+        }
+
+        .pm-save-btn:hover {
+            background: #047857;
+        }
+
+        .pm-save-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .pm-ledger-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .pm-ledger-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .pm-ledger-main {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #0F172A;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pm-ledger-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            font-size: 0.74rem;
+            color: #64748B;
+        }
+
+        .pm-paid-badge {
+            background: #DCFCE7;
+            color: #047857;
+            font-weight: 800;
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .pm-delete-btn {
+            min-width: 40px;
+            min-height: 40px;
+            border: 1px solid #FECACA;
+            background: #FEF2F2;
+            color: #DC2626;
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .staff-toast {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #0F172A;
+            color: #ffffff;
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+            z-index: 100030;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: calc(100vw - 24px);
+            text-align: center;
+        }
+
+        .staff-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .staff-toast.success {
+            background: #065F46;
+            border: 1px solid #10B981;
+        }
+
+        .areas-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .batches-split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+        }
+
+        .modal-2col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
         /* Mobile Responsive Breakpoints */
@@ -692,19 +1521,23 @@
                 overflow-x: hidden !important;
                 background: #F8FAFC !important;
             }
-            #dashboardScreen {
+
+            body.staff-authenticated #dashboardScreen {
                 display: flex !important;
                 flex-direction: column !important;
                 height: auto !important;
                 min-height: 100vh !important;
                 width: 100% !important;
             }
-            .staff-mobile-header {
+
+            body.staff-authenticated .staff-mobile-header {
                 display: flex !important;
             }
-            .staff-mobile-bottom-nav {
+
+            body.staff-authenticated .staff-mobile-bottom-nav {
                 display: flex !important;
             }
+
             .sidebar {
                 position: fixed !important;
                 top: 0 !important;
@@ -714,47 +1547,62 @@
                 z-index: 10000 !important;
                 background: #0F172A !important;
                 color: #FFFFFF !important;
-                box-shadow: 10px 0 30px rgba(0,0,0,0.4) !important;
+                box-shadow: 10px 0 30px rgba(0, 0, 0, 0.4) !important;
                 transform: translateX(-100%) !important;
                 transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+                overflow-y: auto !important;
+                padding-bottom: 88px !important;
             }
+
             .sidebar.mobile-open {
                 transform: translateX(0) !important;
             }
+
             .content-area {
-                padding: 16px 12px 85px 12px !important;
+                padding: 16px 12px 96px 12px !important;
                 width: 100% !important;
                 box-sizing: border-box !important;
                 overflow-y: visible !important;
             }
-            .form-grid {
+
+            .form-grid,
+            .areas-grid,
+            .batches-split-grid,
+            .modal-2col-grid {
                 grid-template-columns: 1fr !important;
                 gap: 12px !important;
             }
+
             .full-width {
                 grid-column: span 1 !important;
             }
+
             .sub-stats-grid {
                 grid-template-columns: 1fr 1fr !important;
                 gap: 10px !important;
             }
+
             .sub-stat-card {
                 padding: 14px 10px !important;
             }
+
             .sub-stat-num {
                 font-size: 1.5rem !important;
             }
+
             .sub-toolbar {
                 flex-direction: column !important;
                 gap: 12px !important;
                 padding: 14px !important;
             }
+
             .sub-filter-group {
                 flex-direction: column !important;
                 width: 100% !important;
                 align-items: stretch !important;
                 gap: 8px !important;
             }
+
             .sub-filter-group input,
             .sub-filter-group select {
                 width: 100% !important;
@@ -766,32 +1614,41 @@
             #subscribersTable thead {
                 display: none !important;
             }
-            #subscribersTable, #subscribersTable tbody, #subscribersTable tr, #subscribersTable td {
+
+            #subscribersTable,
+            #subscribersTable tbody,
+            #subscribersTable tr,
+            #subscribersTable td {
                 display: block !important;
                 width: 100% !important;
                 box-sizing: border-box !important;
             }
+
             #subscribersTable {
                 min-width: 0 !important;
             }
+
             #subscribersTable tr {
                 background: #FFFFFF !important;
                 border: 1px solid #E2E8F0 !important;
                 border-radius: 14px !important;
                 margin-bottom: 12px !important;
                 padding: 14px !important;
-                box-shadow: 0 2px 10px rgba(0,0,0,0.03) !important;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03) !important;
             }
+
             #subscribersTable td {
                 padding: 6px 0 !important;
                 border: none !important;
             }
+
             #subscribersTable td:last-child {
                 margin-top: 10px !important;
                 padding-top: 10px !important;
                 border-top: 1px dashed #E2E8F0 !important;
                 text-align: left !important;
             }
+
             #subscribersTable td:last-child div {
                 justify-content: flex-start !important;
                 gap: 8px !important;
@@ -806,6 +1663,7 @@
                 overflow-y: auto !important;
                 border-radius: 18px !important;
             }
+
             .staff-modal-overlay {
                 align-items: flex-end !important;
                 padding-bottom: 10px !important;
@@ -830,16 +1688,87 @@
         </div>
     </div>
 
-    <!-- LOGIN SCREEN -->
+    <div id="staffToast" class="staff-toast" role="status" aria-live="polite"></div>
+
+    <!-- SECURITY GATE WARNING POPUP (Stitch Design) -->
     <div id="loginScreen">
-        <div class="glass-card" style="width: 100%; max-width: 400px; text-align: center;">
-            <h2>Staff Portal 🔐</h2>
-            <p>Please enter your PIN</p>
-            <div class="input-group">
-                <input type="password" id="staffPin" placeholder="Enter PIN (123456)"
-                    style="text-align: center; letter-spacing: 3px;">
+        <div class="staff-gate-modal" id="staffGateModal" role="dialog" aria-modal="true"
+            aria-labelledby="staffGateTitle">
+            <div class="staff-gate-banner">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="2.3"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M12 8v4" />
+                    <path d="M12 16h.01" />
+                </svg>
+                <span>RESTRICTED STAFF AREA — AUTHORIZED ACCESS ONLY</span>
             </div>
-            <button id="loginBtn" class="btn-primary" style="width: 100%;">Login</button>
+            <div class="staff-gate-body">
+                <div class="staff-gate-badge-wrap">
+                    <div class="staff-gate-logo-box">
+                        <img src="assets/logo.png" alt="Milkman" style="width: 34px; height: 34px; object-fit: contain;"
+                            onerror="this.style.display='none'">
+                    </div>
+                    <div class="staff-gate-lock-dot" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="staff-gate-title" id="staffGateTitle">Staff Verification Required</h1>
+                <p class="staff-gate-sub">Enter your staff security PIN to access live orders, delivery logs, and
+                    customer khata.</p>
+
+                <div class="staff-pin-field-wrap">
+                    <span class="staff-pin-icon-left" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </span>
+                    <input type="password" id="staffPin" class="staff-pin-input" inputmode="numeric" autocomplete="off"
+                        placeholder="• • • • • • • •" aria-label="Staff Security PIN">
+                    <button type="button" id="toggleStaffPinBtn" class="staff-pin-eye-btn"
+                        aria-label="Toggle PIN visibility">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="staff-gate-hint" id="staffPinAlertBox">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span id="staffPinAlertText">3 failed attempts will temporarily lock this portal session.</span>
+                </div>
+
+                <button type="button" id="loginBtn" class="staff-gate-submit-btn">
+                    <span>Unlock Staff Dashboard</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                </button>
+
+                <a href="index.html" class="staff-gate-back-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12" />
+                        <polyline points="12 19 5 12 12 5" />
+                    </svg>
+                    <span>Back to Customer Store</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -863,7 +1792,9 @@
         </div>
 
         <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebarMobileBackdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(3px);z-index:9998;display:none;"></div>
+        <div id="sidebarMobileBackdrop"
+            style="position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(3px);z-index:9998;display:none;">
+        </div>
 
         <!-- Mobile Top Header Bar -->
         <header class="staff-mobile-header" id="staffMobileHeader">
@@ -875,11 +1806,13 @@
                 </div>
             </div>
             <div class="mobile-header-actions">
-                <button type="button" class="mobile-menu-toggle-btn" id="mobileMenuToggleBtn" aria-label="Toggle Staff Menu">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <line x1="3" y1="12" x2="21" y2="12"/>
-                        <line x1="3" y1="18" x2="21" y2="18"/>
+                <button type="button" class="mobile-menu-toggle-btn" id="mobileMenuToggleBtn"
+                    aria-label="Toggle Staff Menu">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <line x1="3" y1="12" x2="21" y2="12" />
+                        <line x1="3" y1="18" x2="21" y2="18" />
                     </svg>
                 </button>
             </div>
@@ -929,6 +1862,10 @@
                     <div class="sub-stat-card">
                         <div class="sub-stat-num" id="statPendingToday" style="color: #2979FF;">0</div>
                         <div class="sub-stat-label">Pending Delivery</div>
+                    </div>
+                    <div class="sub-stat-card">
+                        <div class="sub-stat-num" id="statCollectedOnDate" style="color: #059669;">₹0</div>
+                        <div class="sub-stat-label">Collected on Date</div>
                     </div>
                 </div>
 
@@ -1026,7 +1963,7 @@
                         <button id="addAreaBtn" class="btn-primary">Add Area</button>
                     </div>
                 </div>
-                <div id="areasList" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div id="areasList" class="areas-grid">
                     <!-- Areas will load here -->
                 </div>
             </div>
@@ -1060,28 +1997,38 @@
                             <textarea id="prodDesc" rows="2" placeholder="Product description..."></textarea>
                         </div>
                         <div class="input-group full-width">
-                            <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                                 <span>📸 Product Images (Multiple Supported)</span>
-                                <span id="imgCountBadge" style="font-size: 0.8rem; background: rgba(59,130,246,0.2); color: #60a5fa; padding: 2px 8px; border-radius: 12px;">0 images</span>
+                                <span id="imgCountBadge"
+                                    style="font-size: 0.8rem; background: rgba(59,130,246,0.2); color: #60a5fa; padding: 2px 8px; border-radius: 12px;">0
+                                    images</span>
                             </label>
 
                             <!-- Select Files -->
-                            <div style="background: rgba(255,255,255,0.03); border: 2px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 15px; text-align: center; margin-bottom: 12px;">
+                            <div
+                                style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 12px;">
                                 <input type="file" id="prodImgFiles" accept="image/*" multiple style="display: none;">
-                                <button type="button" class="btn-login-outline" onclick="document.getElementById('prodImgFiles').click();" style="padding: 9px 18px; font-size: 0.9rem; cursor: pointer; border-radius: 8px;">
+                                <button type="button" class="btn-login-outline"
+                                    onclick="document.getElementById('prodImgFiles').click();"
+                                    style="padding: 9px 18px; font-size: 0.86rem; cursor: pointer; border-radius: 8px;">
                                     📁 Select Photos From Device (Multiple)
                                 </button>
-                                <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 6px;">You can select multiple photos at once (JPG, PNG, WebP)</div>
+                                <div style="font-size: 0.78rem; color: #64748B; margin-top: 6px;">Select multiple JPG,
+                                    PNG, or WebP photos at once</div>
                             </div>
 
                             <!-- Or Add by URL -->
                             <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-                                <input type="text" id="prodImgUrlInput" placeholder="Or enter Image URL (e.g. https://...)" style="flex: 1; margin: 0;">
-                                <button type="button" id="addImgUrlBtn" class="btn-primary" style="padding: 0 16px; font-size: 0.9rem; white-space: nowrap;">+ Add URL</button>
+                                <input type="text" id="prodImgUrlInput"
+                                    placeholder="Or enter Image URL (e.g. https://...)" style="flex: 1; margin: 0;">
+                                <button type="button" id="addImgUrlBtn" class="btn-primary"
+                                    style="padding: 0 16px; font-size: 0.9rem; white-space: nowrap;">+ Add URL</button>
                             </div>
 
                             <!-- Previews Grid -->
-                            <div id="productImagesPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 10px; margin-top: 6px;">
+                            <div id="productImagesPreviewGrid"
+                                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 10px; margin-top: 6px;">
                                 <!-- Image thumbnails will show here -->
                             </div>
                         </div>
@@ -1119,7 +2066,7 @@
                 </div>
 
                 <!-- Split Layout: Form & Live Batches -->
-                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px;">
+                <div class="batches-split-grid">
                     <!-- Column 1: Upload / Add Batch Form -->
                     <div class="card" style="padding: 25px;">
                         <h3 id="batchFormTitle"
@@ -1146,8 +2093,7 @@
                                 <label
                                     style="font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; display: block;">Product
                                     Name *</label>
-                                <select id="batchProductSelect"
-                                    style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: var(--text-dark); font-size: 0.95rem;">
+                                <select id="batchProductSelect">
                                     <option value="Pure Desi Gir Cow Milk (A2 Raw)">Pure Desi Gir Cow Milk (A2 Raw)
                                     </option>
                                     <option value="Rich Murrah Buffalo Milk (A2 Fresh)">Rich Murrah Buffalo Milk (A2
@@ -1196,8 +2142,9 @@
                                 <!-- Live Thumbnail Preview Container -->
                                 <div id="batchThumbPreviewBox"
                                     style="margin-top: 10px; display: none; position: relative; border-radius: 10px; overflow: hidden; border: 2px solid rgba(0, 102, 255, 0.4); max-height: 160px;">
-                                    <img id="batchThumbPreviewImg" src="" alt="Thumbnail preview"
-                                        style="width: 100%; height: 160px; object-fit: cover;">
+                                    <img id="batchThumbPreviewImg"
+                                        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                                        alt="Thumbnail preview" style="width: 100%; height: 160px; object-fit: cover;">
                                     <div
                                         style="position: absolute; top: 8px; right: 8px; background: rgba(255, 0, 0, 0.9); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; gap: 4px;">
                                         ▶ YouTube
@@ -1270,8 +2217,7 @@
                                 </button>
                             </div>
                             <input type="text" id="searchStaffBatchesInput"
-                                placeholder="🔍 Search batch by code or title..."
-                                style="width: 100%; margin-top: 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: var(--text-dark); font-size: 0.9rem; box-sizing: border-box;">
+                                placeholder="🔍 Search batch by code or title..." style="margin-top: 12px;">
                         </div>
 
                         <div id="batchesListFeed" style="display: flex; flex-direction: column; gap: 15px;">
@@ -1284,36 +2230,91 @@
             <!-- SECTION: Campaigns -->
             <div id="manageCampaigns" class="section">
                 <h2>Campaign Manager</h2>
+                <p class="staff-section-sub">Send targeted updates to customers via WhatsApp broadcast or mobile app
+                    push notifications.</p>
 
-                <div class="card">
-                    <h3>💬 WhatsApp Campaign</h3>
-                    <div class="input-group">
-                        <label>Message Content</label>
-                        <textarea id="waMessage" rows="4"
-                            placeholder="Hello users! Today's special offer..."></textarea>
+                <div class="campaign-grid-2col">
+                    <div class="card">
+                        <div class="campaign-card-head">
+                            <div>
+                                <h3>💬 WhatsApp Broadcast</h3>
+                                <p class="card-sub" style="margin-bottom: 0;">Sent directly to active WhatsApp numbers
+                                </p>
+                            </div>
+                            <span class="campaign-pill wa">WhatsApp</span>
+                        </div>
+                        <div class="campaign-presets">
+                            <button type="button" class="campaign-preset-chip"
+                                data-wa-preset="Good Morning! Fresh Desi Cow &amp; Buffalo Milk is out for morning delivery before 7:00 AM. 🥛">☀️
+                                Morning Update</button>
+                            <button type="button" class="campaign-preset-chip"
+                                data-wa-preset="Weekend Special: Pure Vedic Bilona Ghee &amp; Fresh Malai Paneer available today! Reply to order.">✨
+                                Weekend Offer</button>
+                            <button type="button" class="campaign-preset-chip"
+                                data-wa-preset="Friendly Reminder: Check your live Milk Khata passbook &amp; pay easily via ZapUPI on milkmandairy.site/subscription.html">📒
+                                Bill Reminder</button>
+                        </div>
+                        <div class="input-group">
+                            <label for="waMessage">Message Content</label>
+                            <textarea id="waMessage" rows="5"
+                                placeholder="Type your WhatsApp broadcast message here..."></textarea>
+                            <div class="campaign-meta-row">
+                                <span>Supports emojis &amp; line breaks</span>
+                                <span id="waCharCount">0 chars</span>
+                            </div>
+                        </div>
+                        <div class="campaign-preview-box">
+                            <div class="campaign-preview-label">Customer WhatsApp Preview</div>
+                            <div class="wa-bubble-preview" id="waLivePreview">Your WhatsApp broadcast message will
+                                preview here...</div>
+                        </div>
+                        <button id="sendWaBtn" class="btn-primary" style="margin-top: 16px; width: 100%;">Send WhatsApp
+                            Broadcast</button>
                     </div>
-                    <button id="sendWaBtn" class="btn-primary" style="margin-top: 15px;">Send WhatsApp
-                        Broadcast</button>
-                </div>
 
-                <div class="card">
-                    <h3>🔔 Push Notification (App)</h3>
-                    <div class="form-grid">
-                        <div class="input-group">
-                            <label>Notification Title</label>
-                            <input type="text" id="pushTitle" placeholder="Big Sale!">
+                    <div class="card">
+                        <div class="campaign-card-head">
+                            <div>
+                                <h3>🔔 Push Notification (App)</h3>
+                                <p class="card-sub" style="margin-bottom: 0;">Instant mobile banner for subscribed
+                                    devices</p>
+                            </div>
+                            <span class="campaign-pill push">App Alert</span>
                         </div>
-                        <div class="input-group">
-                            <label>Image URL (Optional)</label>
-                            <input type="text" id="pushImage" placeholder="https://...">
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="pushTitle">Notification Title</label>
+                                <input type="text" id="pushTitle" placeholder="E.g. Fresh Paneer Stocked!">
+                            </div>
+                            <div class="input-group">
+                                <label for="pushImage">Image URL (Optional)</label>
+                                <input type="text" id="pushImage" placeholder="https://...">
+                            </div>
+                            <div class="input-group full-width">
+                                <label for="pushBody">Notification Body</label>
+                                <textarea id="pushBody" rows="3"
+                                    placeholder="E.g. Get 100% pure farm-fresh Malai Paneer delivered tomorrow morning..."></textarea>
+                                <div class="campaign-meta-row">
+                                    <span>Keep body short for mobile lock screen</span>
+                                    <span id="pushCharCount">0 chars</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="input-group full-width">
-                            <label>Notification Body</label>
-                            <textarea id="pushBody" rows="2" placeholder="Get 50% off on your next order..."></textarea>
+                        <div class="campaign-preview-box">
+                            <div class="campaign-preview-label">Notification Tray Preview</div>
+                            <div class="push-banner-preview">
+                                <img src="assets/icon-192.png" alt="Milkman" class="push-banner-icon"
+                                    onerror="this.src='assets/logo.png'">
+                                <div style="flex: 1; min-width: 0;">
+                                    <p class="push-banner-title" id="pushPreviewTitle">Notification Title</p>
+                                    <p class="push-banner-body" id="pushPreviewBody">Notification message preview
+                                        appears here...</p>
+                                </div>
+                            </div>
                         </div>
+                        <button id="sendPushBtn" class="btn-primary" style="margin-top: 16px; width: 100%;">Send App
+                            Notification</button>
                     </div>
-                    <button id="sendPushBtn" class="btn-primary" style="margin-top: 15px;">Send App
-                        Notification</button>
                 </div>
             </div>
 
@@ -1358,7 +2359,8 @@
             <form id="addSubscriberForm">
                 <!-- Customer Target Switcher -->
                 <div class="modal-mode-tabs" style="margin-bottom: 14px;">
-                    <button type="button" class="modal-mode-tab active" id="tabCustomerExisting">👥 Pick Registered User</button>
+                    <button type="button" class="modal-mode-tab active" id="tabCustomerExisting">👥 Pick Registered
+                        User</button>
                     <button type="button" class="modal-mode-tab" id="tabCustomerNew">✍️ New Customer</button>
                 </div>
 
@@ -1373,7 +2375,7 @@
                 <!-- Hidden / explicit User ID -->
                 <input type="hidden" id="addSubUserId" value="">
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" id="customerFieldsGrid">
+                <div class="modal-2col-grid" id="customerFieldsGrid">
                     <div class="staff-form-group">
                         <label>Customer Full Name *</label>
                         <input type="text" id="addSubName" placeholder="e.g. Ramesh Kumar" required>
@@ -1385,7 +2387,7 @@
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="modal-2col-grid">
                     <div class="staff-form-group">
                         <label>Service Area *</label>
                         <select id="addSubArea" required>
@@ -1401,21 +2403,27 @@
                 <!-- Plan Type Mode: Regular Billing vs Custom Cycle vs Preset -->
                 <div style="margin-top: 10px;">
                     <div class="modal-mode-tabs">
-                        <button type="button" class="modal-mode-tab active" id="tabPlanCustom">🛠️ Build Custom Plan</button>
-                        <button type="button" class="modal-mode-tab" id="tabPlanRegular">🧾 Regular Running Bill</button>
+                        <button type="button" class="modal-mode-tab active" id="tabPlanCustom">🛠️ Build Custom
+                            Plan</button>
+                        <button type="button" class="modal-mode-tab" id="tabPlanRegular">🧾 Regular Running
+                            Bill</button>
                         <button type="button" class="modal-mode-tab" id="tabPlanPreset">⚡ Pre-set Standard</button>
                     </div>
 
                     <!-- CUSTOM / REGULAR PLAN BUILDER VIEW -->
                     <div id="boxCustomPlan" class="staff-custom-builder-box">
                         <!-- Regular Mode Notice -->
-                        <div id="staffRegularModeNotice" style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;">
-                            📒 <strong>Regular Daily Khata Mode:</strong> User pays ₹0 upfront. Set this user's custom <b>Rate / Liter (₹)</b> below — daily delivered liters will auto-add to their bill!
+                        <div id="staffRegularModeNotice"
+                            style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;">
+                            📒 <strong>Regular Daily Khata Mode:</strong> User pays ₹0 upfront. Set this user's custom
+                            <b>Rate / Liter (₹)</b> below — daily delivered liters will auto-add to their bill!
                         </div>
 
                         <!-- Milk Type Toggle -->
                         <div>
-                            <label style="font-weight: 700; font-size: 0.86rem; color: #334155; margin-bottom: 6px; display: block;">Milk Type:</label>
+                            <label
+                                style="font-weight: 700; font-size: 0.86rem; color: #334155; margin-bottom: 6px; display: block;">Milk
+                                Type:</label>
                             <div class="staff-milk-toggle-row">
                                 <div class="staff-milk-card" id="staffMilkCow">
                                     <div class="staff-milk-title">🐄 Desi Cow Milk</div>
@@ -1430,7 +2438,9 @@
 
                         <!-- Daily Quantity Selection -->
                         <div>
-                            <label style="font-weight: 700; font-size: 0.86rem; color: #334155; margin-bottom: 6px; display: block;">Daily Quantity (Liters/day):</label>
+                            <label
+                                style="font-weight: 700; font-size: 0.86rem; color: #334155; margin-bottom: 6px; display: block;">Daily
+                                Quantity (Liters/day):</label>
                             <div class="staff-qty-pills-row" style="margin-bottom: 8px;">
                                 <button type="button" class="staff-qty-pill" data-qty="0.5">0.5L (500ml)</button>
                                 <button type="button" class="staff-qty-pill" data-qty="1.0">1.0 Liter</button>
@@ -1439,13 +2449,15 @@
                                 <button type="button" class="staff-qty-pill" data-qty="3.0">3.0 Liters</button>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <input type="number" id="customDailyQtyInput" step="0.25" min="0.25" max="20" value="1.5" style="width: 120px; font-weight: 700; padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 8px;">
+                                <input type="number" id="customDailyQtyInput" step="0.25" min="0.25" max="20"
+                                    value="1.5"
+                                    style="width: 120px; font-weight: 700; padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 8px;">
                                 <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Liters / Day</span>
                             </div>
                         </div>
 
                         <!-- Rate Per Liter & Duration Grid -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="modal-2col-grid">
                             <div class="staff-form-group">
                                 <label>User Custom Rate / Liter (₹) *</label>
                                 <input type="number" id="customRateInput" value="66" min="1" step="0.5">
@@ -1462,7 +2474,8 @@
                                 <label>Total Subscription Bill (₹) *</label>
                                 <small style="color: #64748B;">Auto-calculated (editable for discount)</small>
                             </div>
-                            <input type="number" id="customTotalAmountInput" value="2970" min="0" style="font-size: 1.2rem; font-weight: 800; color: #0066FF;">
+                            <input type="number" id="customTotalAmountInput" value="2970" min="0"
+                                style="font-size: 1.2rem; font-weight: 800; color: #0066FF;">
                         </div>
                     </div>
 
@@ -1471,17 +2484,23 @@
                         <div class="staff-form-group">
                             <label>Choose Pre-Set Plan *</label>
                             <select id="addSubPlan">
-                                <option value="plan_cow_half" data-price="849" data-rate="28" data-qty="500ml Cow Milk" data-days="30">Cow Milk (500ml) — ₹849 / mo (₹28/day)</option>
-                                <option value="plan_buffalo_half" data-price="999" data-rate="33" data-qty="500ml Buffalo Milk" data-days="30">Buffalo Milk (500ml) — ₹999 / mo (₹33/day)</option>
-                                <option value="plan_cow" data-price="1699" data-rate="56" data-qty="1 Liter Cow Milk" data-days="30">Cow Milk (1L) — ₹1,699 / mo (₹56/day)</option>
-                                <option value="plan_buffalo" data-price="1999" data-rate="66" data-qty="1 Liter Buffalo Milk" data-days="30" selected>Buffalo Milk (1L) — ₹1,999 / mo (₹66/day)</option>
+                                <option value="plan_cow_half" data-price="849" data-rate="28" data-qty="500ml Cow Milk"
+                                    data-days="30">Cow Milk (500ml) — ₹849 / mo (₹28/day)</option>
+                                <option value="plan_buffalo_half" data-price="999" data-rate="33"
+                                    data-qty="500ml Buffalo Milk" data-days="30">Buffalo Milk (500ml) — ₹999 / mo
+                                    (₹33/day)</option>
+                                <option value="plan_cow" data-price="1699" data-rate="56" data-qty="1 Liter Cow Milk"
+                                    data-days="30">Cow Milk (1L) — ₹1,699 / mo (₹56/day)</option>
+                                <option value="plan_buffalo" data-price="1999" data-rate="66"
+                                    data-qty="1 Liter Buffalo Milk" data-days="30" selected>Buffalo Milk (1L) — ₹1,999 /
+                                    mo (₹66/day)</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
                 <!-- Date & Payment Grid -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="modal-2col-grid">
                     <div class="staff-form-group">
                         <label>Start Date *</label>
                         <input type="date" id="addSubStartDate" required>
@@ -1602,7 +2621,8 @@
                     <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
                         <span style="font-size: 0.78rem; color: #64748B; align-self: center; margin-right: 4px;">Quick
                             select:</span>
-                        <button type="button" class="del-qty-chip" onclick="setDelModalQty('0.5L')">0.5L (500ml)</button>
+                        <button type="button" class="del-qty-chip" onclick="setDelModalQty('0.5L')">0.5L
+                            (500ml)</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('1L')">1 Liter</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('1.5L')">1.5 Liter</button>
                         <button type="button" class="del-qty-chip" onclick="setDelModalQty('2L')">2 Liters</button>
@@ -1614,15 +2634,20 @@
                 <div class="staff-form-group" style="margin-bottom: 16px;">
                     <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
                         <div style="flex: 1; min-width: 130px;">
-                            <label style="font-weight: 700; color: #1E293B; font-size: 0.88rem; margin-bottom: 5px; display: block;">
+                            <label
+                                style="font-weight: 700; color: #1E293B; font-size: 0.88rem; margin-bottom: 5px; display: block;">
                                 Rate Applied (₹ / Liter)
                             </label>
                             <input type="number" id="delModalRateInput" step="0.5" min="1" value="66"
                                 style="width: 100%; padding: 10px 12px; font-size: 1rem; font-weight: 700; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; box-sizing: border-box;">
                         </div>
-                        <div id="delModalBillPreviewBox" style="flex: 1.4; min-width: 170px; background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 10px; padding: 10px 14px;">
-                            <div style="font-size: 0.72rem; color: #065F46; font-weight: 700; text-transform: uppercase;">Today's Bill Addition</div>
-                            <div style="font-size: 1.15rem; font-weight: 800; color: #059669;" id="delModalBillPreviewVal">₹66.00</div>
+                        <div id="delModalBillPreviewBox"
+                            style="flex: 1.4; min-width: 170px; background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 10px; padding: 10px 14px;">
+                            <div
+                                style="font-size: 0.72rem; color: #065F46; font-weight: 700; text-transform: uppercase;">
+                                Today's Bill Addition</div>
+                            <div style="font-size: 1.15rem; font-weight: 800; color: #059669;"
+                                id="delModalBillPreviewVal">₹66.00</div>
                         </div>
                     </div>
                 </div>
@@ -1651,6 +2676,96 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Manage Payments (Any Date + Ledger — Stitch Design) -->
+    <div id="paymentManagerModal" class="staff-modal-overlay" style="z-index: 100005;">
+        <div class="staff-modal-card" style="max-width: 500px; border-radius: 20px;">
+            <span class="close-staff-modal" id="closePaymentManagerModalBtn" aria-label="Close">&times;</span>
+            <h3 style="margin: 0 0 2px; font-size: 1.3rem; color: #0F172A;">Manage Payments</h3>
+            <p style="margin: 0; font-size: 0.84rem; color: #64748B;">
+                <strong id="pmCustomerName" style="color: #0F172A;">Customer</strong> • <span id="pmPlanLabel">Daily
+                    Milk</span>
+            </p>
+
+            <!-- 3-Stat Summary Strip -->
+            <div class="pm-summary-strip">
+                <div class="pm-summary-cell">
+                    <div class="pm-summary-label">Billed</div>
+                    <div class="pm-summary-val" id="pmStatBilled">₹0</div>
+                </div>
+                <div class="pm-summary-cell">
+                    <div class="pm-summary-label">Paid</div>
+                    <div class="pm-summary-val" id="pmStatPaid" style="color: #059669;">₹0</div>
+                </div>
+                <div class="pm-summary-cell">
+                    <div class="pm-summary-label">Due</div>
+                    <div class="pm-summary-val" id="pmStatDue" style="color: #B45309;">₹0</div>
+                </div>
+            </div>
+
+            <!-- Log Payment (Any Date) Form -->
+            <form id="paymentManagerForm">
+                <div class="staff-form-group" style="margin-bottom: 12px;">
+                    <label for="pmDateInput">Payment Received Date (Any Previous / Today Date) *</label>
+                    <input type="date" id="pmDateInput" required>
+                </div>
+
+                <div class="staff-form-group" style="margin-bottom: 12px;">
+                    <label for="pmAmountInput">Amount Received (₹) *</label>
+                    <div class="pm-amount-wrap">
+                        <span class="pm-rupee-prefix">₹</span>
+                        <input type="number" id="pmAmountInput" class="pm-amount-input" step="0.5" min="1"
+                            placeholder="500" required>
+                    </div>
+                    <div class="pm-chips-row" id="pmAmountChips">
+                        <button type="button" class="pm-chip" data-pm-amt="500">₹500</button>
+                        <button type="button" class="pm-chip" data-pm-amt="1000">₹1,000</button>
+                        <button type="button" class="pm-chip active" id="pmChipFullDue" data-pm-amt="0">Full Due
+                            (₹0)</button>
+                    </div>
+                </div>
+
+                <div class="staff-form-group" style="margin-bottom: 12px;">
+                    <label>Payment Method</label>
+                    <div class="pm-method-grid" id="pmMethodGrid">
+                        <button type="button" class="pm-method-pill active" data-pm-method="CASH">Cash</button>
+                        <button type="button" class="pm-method-pill" data-pm-method="UPI">UPI / GPay</button>
+                        <button type="button" class="pm-method-pill" data-pm-method="BANK_TRANSFER">Bank</button>
+                    </div>
+                </div>
+
+                <div class="staff-form-group" style="margin-bottom: 8px;">
+                    <label for="pmNoteInput">UTR / Reference Note (Optional)</label>
+                    <input type="text" id="pmNoteInput" placeholder="e.g. Received by Ramesh / UTR...">
+                </div>
+
+                <div class="pm-wa-row">
+                    <span style="font-size: 0.86rem; font-weight: 700; color: #0F172A;">💬 Send WhatsApp Receipt</span>
+                    <button type="button" id="pmSendWaToggle" class="pm-switch" role="switch" aria-checked="true"
+                        aria-label="Send WhatsApp Receipt">
+                        <span class="pm-switch-knob"></span>
+                    </button>
+                </div>
+
+                <button type="submit" id="pmSaveBtn" class="pm-save-btn">
+                    <span>✓ Save Payment Record</span>
+                </button>
+            </form>
+
+            <!-- Payment History Ledger -->
+            <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid #E2E8F0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h4 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #0F172A;">Payment History Ledger
+                    </h4>
+                    <span id="pmLedgerCount" style="font-size: 0.76rem; font-weight: 700; color: #64748B;">0
+                        entries</span>
+                </div>
+                <div class="pm-ledger-list" id="pmLedgerList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1807,26 +2922,61 @@
             item.addEventListener('click', () => switchSection(item.getAttribute('data-target')));
         });
 
-        // Login logic
+        // Security Gate Login & Eye Toggle Logic
+        const toggleStaffPinBtn = document.getElementById('toggleStaffPinBtn');
+        const staffGateModal = document.getElementById('staffGateModal');
+        const staffPinAlertBox = document.getElementById('staffPinAlertBox');
+        const staffPinAlertText = document.getElementById('staffPinAlertText');
+        let failedPinAttempts = 0;
+
+        if (toggleStaffPinBtn && staffPin) {
+            toggleStaffPinBtn.addEventListener('click', () => {
+                const isPwd = staffPin.type === 'password';
+                staffPin.type = isPwd ? 'text' : 'password';
+            });
+        }
+
+        function unlockStaffPortal() {
+            failedPinAttempts = 0;
+            if (staffPinAlertBox) staffPinAlertBox.classList.remove('is-error');
+            if (staffPinAlertText) staffPinAlertText.innerText = '3 failed attempts will temporarily lock this portal session.';
+            document.body.classList.add('staff-authenticated');
+            loginScreen.style.display = 'none';
+            dashboardScreen.style.display = 'flex';
+            staffPin.value = '';
+            loadStaffOrders();
+            loadStaffUsers();
+            loadStaffAreas();
+            loadStaffProducts();
+            if (typeof loadStaffBatches === 'function') {
+                loadStaffBatches();
+            }
+            if (typeof loadStaffSubscribers === 'function') {
+                loadStaffSubscribers();
+                populateSubAreas();
+            }
+        }
+
         loginBtn.addEventListener('click', async () => {
             if (staffPin.value === PIN) {
-                loginScreen.style.display = 'none';
-                dashboardScreen.style.display = 'flex';
-                staffPin.value = '';
-                loadStaffOrders();
-                loadStaffUsers();
-                loadStaffAreas();
-                loadStaffProducts();
-                if (typeof loadStaffBatches === 'function') {
-                    loadStaffBatches();
-                }
-                if (typeof loadStaffSubscribers === 'function') {
-                    loadStaffSubscribers();
-                    populateSubAreas();
-                }
+                unlockStaffPortal();
             } else {
-                await customAlert("Access Denied", "Invalid PIN! Redirecting to Home...");
-                window.location.href = 'index.html';
+                failedPinAttempts++;
+                if (staffGateModal) {
+                    staffGateModal.classList.remove('shake');
+                    void staffGateModal.offsetWidth;
+                    staffGateModal.classList.add('shake');
+                }
+                if (staffPinAlertBox) staffPinAlertBox.classList.add('is-error');
+                if (failedPinAttempts >= 3) {
+                    if (staffPinAlertText) staffPinAlertText.innerText = 'Too many invalid PIN attempts! Redirecting to Store...';
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+                } else {
+                    const left = 3 - failedPinAttempts;
+                    if (staffPinAlertText) staffPinAlertText.innerText = `Invalid PIN! ${left} attempt${left === 1 ? '' : 's'} remaining before redirect.`;
+                    staffPin.value = '';
+                    staffPin.focus();
+                }
             }
         });
 
@@ -1835,8 +2985,45 @@
         });
 
         logoutBtn.addEventListener('click', () => {
+            toggleMobileSidebar(false);
+            document.body.classList.remove('staff-authenticated');
             dashboardScreen.style.display = 'none';
             loginScreen.style.display = 'flex';
+            if (staffPin) {
+                staffPin.value = '';
+                staffPin.type = 'password';
+            }
+        });
+
+        // Campaign Live Preview & Presets
+        function syncCampaignPreviews() {
+            const waVal = document.getElementById('waMessage')?.value || '';
+            const waPreview = document.getElementById('waLivePreview');
+            const waCount = document.getElementById('waCharCount');
+            if (waPreview) waPreview.textContent = waVal.trim() || 'Your WhatsApp broadcast message will preview here...';
+            if (waCount) waCount.textContent = `${waVal.length} chars`;
+
+            const pTitle = document.getElementById('pushTitle')?.value || '';
+            const pBody = document.getElementById('pushBody')?.value || '';
+            const pPreviewTitle = document.getElementById('pushPreviewTitle');
+            const pPreviewBody = document.getElementById('pushPreviewBody');
+            const pCount = document.getElementById('pushCharCount');
+            if (pPreviewTitle) pPreviewTitle.textContent = pTitle.trim() || 'Notification Title';
+            if (pPreviewBody) pPreviewBody.textContent = pBody.trim() || 'Notification message preview appears here...';
+            if (pCount) pCount.textContent = `${pBody.length} chars`;
+        }
+        document.getElementById('waMessage')?.addEventListener('input', syncCampaignPreviews);
+        document.getElementById('pushTitle')?.addEventListener('input', syncCampaignPreviews);
+        document.getElementById('pushBody')?.addEventListener('input', syncCampaignPreviews);
+        document.querySelectorAll('[data-wa-preset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const ta = document.getElementById('waMessage');
+                if (ta) {
+                    ta.value = btn.getAttribute('data-wa-preset') || '';
+                    syncCampaignPreviews();
+                    ta.focus();
+                }
+            });
         });
 
         // Campaign Logic
@@ -1858,6 +3045,7 @@
                 if (data.success) {
                     await customAlert("Success", `Campaign sent to ${data.count} users!`);
                     document.getElementById('waMessage').value = '';
+                    syncCampaignPreviews();
                 } else {
                     await customAlert("Error", 'Error: ' + data.error);
                 }
@@ -1891,6 +3079,7 @@
                     document.getElementById('pushTitle').value = '';
                     document.getElementById('pushBody').value = '';
                     document.getElementById('pushImage').value = '';
+                    syncCampaignPreviews();
                 } else {
                     await customAlert("Error", 'Error: ' + data.error);
                 }
@@ -2165,22 +3354,22 @@
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <h3 style="margin: 0; font-size: 1.15rem;">Order #${o.id.slice(-6).toUpperCase()} - <span id="order-status-badge-${o.id}" style="color:var(--primary-color)">${o.status}</span></h3>
-                            <div style="margin-top: 4px; font-size: 0.88rem; color: #38bdf8; font-weight: 700; display: flex; align-items: center; gap: 5px;">
+                            <div style="margin-top: 4px; font-size: 0.88rem; color: #0369A1; font-weight: 700; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
                                 <span>⏰ Order Time:</span>
-                                <span style="color: #fff;">${timeStr} (${dateStr})</span>
+                                <span style="color: #0F172A; font-weight: 800;">${timeStr} (${dateStr})</span>
                             </div>
                         </div>
                         <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
-                            <strong style="font-size: 1.2rem; color: #00E676;">₹${o.totalAmount}</strong>
+                            <strong style="font-size: 1.2rem; color: #059669;">₹${o.totalAmount}</strong>
                             ${payBadgeHtml}
                         </div>
                     </div>
                     <p style="margin: 8px 0 4px;"><strong>Customer:</strong> ${o.userName} (${o.phoneNumber || 'No phone'})</p>
                     <p style="margin: 0 0 6px;"><strong>Address:</strong> ${o.houseNo || ''}${o.houseNo ? ', ' : ''}${o.landmark ? o.landmark + ', ' : ''}${o.deliveryArea || ''}</p>
-                    ${o.latitude ? `<p style="margin: 4px 0;">📍 <a href="https://www.google.com/maps/search/?api=1&query=${o.latitude},${o.longitude}" target="_blank" style="color:#00a8ff; text-decoration:underline; font-weight: 600;">View on Map</a></p>` : ''}
+                    ${o.latitude ? `<p style="margin: 4px 0;">📍 <a href="https://www.google.com/maps/search/?api=1&query=${o.latitude},${o.longitude}" target="_blank" style="color:#0066FF; text-decoration:underline; font-weight: 600;">View on Map</a></p>` : ''}
                     
-                    <div style="background: rgba(0,0,0,0.2); padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                        ${(o.items || []).map(i => `<div style="font-weight: 600; color: #e2e8f0;">${i.quantity}x ${i.productName}</div>`).join('')}
+                    <div style="background: #F8FAFC; padding: 10px 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #E2E8F0;">
+                        ${(o.items || []).map(i => `<div style="font-weight: 700; color: #1E293B; line-height: 1.45;">${i.quantity}x ${i.productName}</div>`).join('')}
                     </div>
                     
                     <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
@@ -2386,12 +3575,15 @@
                 list.innerHTML = '<div style="padding: 15px; color: #94A3B8;">No service areas configured.</div>';
                 return;
             }
-            list.innerHTML = areas.map(a => `
-                <div class="card" id="area-card-${a.id}" style="padding: 15px; margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-weight: 700; color: #0F172A;">${a.name}</span>
-                    <button id="area-btn-${a.id}" onclick="toggleArea('${a.id}', 0)" style="background:#EF4444; color:white; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-weight: 700; font-size: 0.85rem;">Deactivate</button>
+            list.innerHTML = areas.map(a => {
+                const isAct = Number(a.isActive ?? 1) === 1;
+                return `
+                <div class="card" id="area-card-${a.id}" style="padding: 15px; margin-bottom:0; display:flex; justify-content:space-between; align-items:center; gap: 10px;">
+                    <span style="font-weight: 700; color: #0F172A; min-width: 0; overflow-wrap: anywhere;">${a.name}</span>
+                    <button id="area-btn-${a.id}" onclick="toggleArea('${a.id}', ${isAct ? 0 : 1})" style="background:${isAct ? '#EF4444' : '#059669'}; color:white; border:none; min-height: 38px; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">${isAct ? 'Deactivate' : 'Activate'}</button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         async function loadStaffAreas(force = false) {
@@ -2489,6 +3681,7 @@
         const statDeliveredToday = document.getElementById('statDeliveredToday');
         const statSkippedToday = document.getElementById('statSkippedToday');
         const statPendingToday = document.getElementById('statPendingToday');
+        const statCollectedOnDate = document.getElementById('statCollectedOnDate');
 
         // Modal Elements
         const addSubModal = document.getElementById('addSubscriberModal');
@@ -2554,32 +3747,43 @@
 
             // Payment / Khata Bill pill
             let paymentBadge = '';
+            const billed = Number(sub.totalBilled || sub.totalAmount || 0);
+            const paid = Number(sub.totalPaid || 0);
+            const due = Number(sub.pendingDue ?? Math.max(0, billed - paid));
+            const datePaidAmt = Number(sub.datePaidAmount || 0);
             if (isRegular) {
-                const billed = Number(sub.totalBilled || 0);
-                const paid = Number(sub.totalPaid || 0);
-                const due = Number(sub.pendingDue || 0);
                 const dueBg = due > 0 ? '#FEF3C7' : '#ECFDF5';
                 const dueCol = due > 0 ? '#B45309' : '#047857';
                 const dueBorder = due > 0 ? '#FDE68A' : '#A7F3D0';
                 paymentBadge = `
-                    <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-                        <span style="display: inline-block; background: ${dueBg}; color: ${dueCol}; border: 1px solid ${dueBorder}; padding: 3px 9px; border-radius: 8px; font-weight: 800; font-size: 0.82rem;">
+                    <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-start;">
+                        <span style="display: inline-block; background: ${dueBg}; color: ${dueCol}; border: 1px solid ${dueBorder}; padding: 3px 9px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; font-variant-numeric: tabular-nums;">
                             Due: ₹${due.toLocaleString('en-IN')}
                         </span>
-                        <div style="font-size: 0.74rem; color: #64748B; font-weight: 600;">
-                            Billed: ₹${billed} • Paid: <span style="color:#059669;">₹${paid}</span>
+                        <div style="font-size: 0.74rem; color: #64748B; font-weight: 600; font-variant-numeric: tabular-nums;">
+                            Billed: ₹${billed.toLocaleString('en-IN')} • Paid: <span style="color:#059669;">₹${paid.toLocaleString('en-IN')}</span>
                         </div>
+                        ${datePaidAmt > 0 ? `<span style="display:inline-block;background:#DCFCE7;color:#047857;border:1px solid #86EFAC;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:800;">✓ Paid ₹${datePaidAmt.toLocaleString('en-IN')} on ${selectedDate}</span>` : ''}
                         <button onclick="openLogPaymentModal('${sub.id}', '${safeName}', ${due})"
-                                style="background: #ECFDF5; border: 1px solid #86EFAC; color: #047857; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
-                            💵 Log Cash/UPI
+                                style="background: #ECFDF5; border: 1px solid #86EFAC; color: #047857; min-height: 36px; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
+                            💵 Manage Payments
                         </button>
                     </div>
                 `;
             } else {
                 const isPrepaid = sub.paymentStatus === 'PREPAID';
-                paymentBadge = isPrepaid
-                    ? `<span class="status-pill pill-paid">✓ Pre-Paid (₹${sub.totalAmount || 0})</span>`
-                    : `<span class="status-pill pill-doorstep">💵 Pay at Doorstep (₹${sub.totalAmount || 0})</span>`;
+                paymentBadge = `
+                    <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-start;">
+                        ${isPrepaid
+                        ? `<span class="status-pill pill-paid">✓ Pre-Paid (₹${sub.totalAmount || 0})</span>`
+                        : `<span class="status-pill pill-doorstep">💵 Pay at Doorstep (₹${sub.totalAmount || 0})</span>`}
+                        ${datePaidAmt > 0 ? `<span style="display:inline-block;background:#DCFCE7;color:#047857;border:1px solid #86EFAC;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:800;">✓ Paid ₹${datePaidAmt.toLocaleString('en-IN')} on ${selectedDate}</span>` : ''}
+                        <button onclick="openLogPaymentModal('${sub.id}', '${safeName}', ${due})"
+                                style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; min-height: 36px; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
+                            💵 Manage Payments
+                        </button>
+                    </div>
+                `;
             }
 
             // Progress / Ledger column
@@ -2688,18 +3892,21 @@
             let deliveredCount = 0;
             let skippedCount = 0;
             let pendingCount = 0;
+            let collectedOnDate = 0;
 
             currentSubscribers.forEach(sub => {
                 const st = (sub.dateStatus || 'PENDING').toUpperCase();
                 if (st === 'DELIVERED') deliveredCount++;
                 else if (st === 'SKIPPED' || st === 'SKIPPED_BY_USER') skippedCount++;
                 else pendingCount++;
+                collectedOnDate += Number(sub.datePaidAmount || 0);
             });
 
             if (statTotalSubs) statTotalSubs.innerText = totalCount;
             if (statDeliveredToday) statDeliveredToday.innerText = deliveredCount;
             if (statSkippedToday) statSkippedToday.innerText = skippedCount;
             if (statPendingToday) statPendingToday.innerText = pendingCount;
+            if (statCollectedOnDate) statCollectedOnDate.innerText = `₹${Math.round(collectedOnDate).toLocaleString('en-IN')}`;
         }
 
         // Optimistic DOM row patcher (Never wipes the table!)
@@ -2772,11 +3979,11 @@
                 queryClient.fetchQuery({
                     queryKey: cacheKey,
                     queryFn: async () => {
-                        const res = await fetch(`${API_BASE}/api/staff/subscribers?password=${PIN}&date=${date}`);
+                        const res = await fetch(`${API_BASE}/api/staff/subscribers?password=${PIN}&date=${date}`, { cache: 'no-store' });
                         const data = await res.json();
                         return data.success ? data.subscribers : [];
                     },
-                    staleTime: 30000
+                    staleTime: 10000
                 }).then(fresh => {
                     if (fresh && JSON.stringify(fresh) !== JSON.stringify(cached)) {
                         currentSubscribers = fresh;
@@ -2794,11 +4001,11 @@
                 const subs = await queryClient.fetchQuery({
                     queryKey: cacheKey,
                     queryFn: async () => {
-                        const res = await fetch(`${API_BASE}/api/staff/subscribers?password=${PIN}&date=${date}`);
+                        const res = await fetch(`${API_BASE}/api/staff/subscribers?password=${PIN}&date=${date}`, { cache: 'no-store' });
                         const data = await res.json();
                         return data.success ? data.subscribers : [];
                     },
-                    staleTime: 30000,
+                    staleTime: 10000,
                     force: force
                 });
                 currentSubscribers = subs || [];
@@ -3014,47 +4221,296 @@
             }
         };
 
-        // Staff Log Cash / Offline Bill Payment
-        window.openLogPaymentModal = async (subId, customerName, pendingDue) => {
-            const amtStr = await customPrompt(
-                `💵 Log Bill Payment Received`,
-                `Customer: ${customerName}\nCurrent Pending Due: ₹${pendingDue}\n\nKitna amount receive hua (₹)? (WhatsApp receipt automatically jayegi)`,
-                String(pendingDue > 0 ? pendingDue : ''),
-                'number'
-            );
-            if (amtStr === null) return;
-            const amt = parseFloat(amtStr);
-            if (isNaN(amt) || amt <= 0) {
-                return await customAlert('Invalid Amount', 'Kripya valid payment amount darj karein.');
+        // ==========================================
+        // STAFF PAYMENT MANAGER MODAL (Any Date + Ledger)
+        // ==========================================
+        let activePaymentSubId = null;
+        let selectedPmMethod = 'CASH';
+        const pmModal = document.getElementById('paymentManagerModal');
+        const pmCloseBtn = document.getElementById('closePaymentManagerModalBtn');
+        const pmForm = document.getElementById('paymentManagerForm');
+        const pmDateInput = document.getElementById('pmDateInput');
+        const pmAmountInput = document.getElementById('pmAmountInput');
+        const pmNoteInput = document.getElementById('pmNoteInput');
+        const pmSendWaToggle = document.getElementById('pmSendWaToggle');
+        const pmSaveBtn = document.getElementById('pmSaveBtn');
+        const pmLedgerList = document.getElementById('pmLedgerList');
+        const pmLedgerCount = document.getElementById('pmLedgerCount');
+        const pmChipFullDue = document.getElementById('pmChipFullDue');
+
+        function syncPmSummaryUi(subObj) {
+            if (!subObj) return;
+            const billed = Number(subObj.totalBilled || subObj.totalAmount || 0);
+            const paid = Number(subObj.totalPaid || 0);
+            const due = Number(subObj.pendingDue ?? Math.max(0, billed - paid));
+            document.getElementById('pmCustomerName').innerText = subObj.userName || 'Subscriber';
+            document.getElementById('pmPlanLabel').innerText = `${subObj.planName || 'Daily Milk'} • ₹${subObj.ratePerUnit || 56}/L`;
+            document.getElementById('pmStatBilled').innerText = `₹${billed.toLocaleString('en-IN')}`;
+            document.getElementById('pmStatPaid').innerText = `₹${paid.toLocaleString('en-IN')}`;
+            document.getElementById('pmStatDue').innerText = `₹${due.toLocaleString('en-IN')}`;
+            if (pmChipFullDue) {
+                pmChipFullDue.dataset.pmAmt = String(due > 0 ? due : 0);
+                pmChipFullDue.innerText = `Full Due (₹${due.toLocaleString('en-IN')})`;
             }
+        }
+
+        function setPmMethod(method) {
+            selectedPmMethod = method;
+            document.querySelectorAll('#pmMethodGrid .pm-method-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.pmMethod === method);
+            });
+        }
+
+        document.querySelectorAll('#pmMethodGrid .pm-method-pill').forEach(btn => {
+            btn.addEventListener('click', () => setPmMethod(btn.dataset.pmMethod));
+        });
+
+        document.querySelectorAll('#pmAmountChips .pm-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const v = Number(chip.dataset.pmAmt || 0);
+                if (v > 0 && pmAmountInput) pmAmountInput.value = v;
+                document.querySelectorAll('#pmAmountChips .pm-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+
+        if (pmSendWaToggle) {
+            pmSendWaToggle.addEventListener('click', () => {
+                const isOn = pmSendWaToggle.getAttribute('aria-checked') === 'true';
+                pmSendWaToggle.setAttribute('aria-checked', String(!isOn));
+            });
+        }
+
+        let staffToastTimer = null;
+        function showStaffToast(msg, isSuccess = true) {
+            const el = document.getElementById('staffToast');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = 'staff-toast show' + (isSuccess ? ' success' : '');
+            clearTimeout(staffToastTimer);
+            staffToastTimer = setTimeout(() => { el.classList.remove('show'); }, 3200);
+        }
+
+        function closePaymentManagerModal() {
+            if (pmModal) pmModal.classList.remove('active');
+            activePaymentSubId = null;
+        }
+
+        if (pmCloseBtn) {
+            pmCloseBtn.addEventListener('click', closePaymentManagerModal);
+        }
+
+        async function loadPaymentManagerLedger(subId) {
+            if (!pmLedgerList) return;
+            pmLedgerList.innerHTML = '<div style="padding: 14px; text-align: center; color: #64748B; font-size: 0.85rem;">Loading payment history...</div>';
             try {
-                const res = await fetch(API_BASE + '/api/staff/subscribers/record-payment', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        password: PIN,
-                        subscriptionId: subId,
-                        amount: amt,
-                        paymentMethod: 'CASH / STAFF',
-                        notes: 'Collected by Staff / Doorstep'
-                    })
+                const res = await fetch(`${API_BASE}/api/staff/subscribers/payments?password=${encodeURIComponent(PIN)}&subscriptionId=${encodeURIComponent(subId)}&_t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                const payments = (data.success && Array.isArray(data.payments)) ? data.payments : [];
+                if (pmLedgerCount) pmLedgerCount.innerText = `${payments.length} entr${payments.length === 1 ? 'y' : 'ies'}`;
+
+                if (payments.length === 0) {
+                    pmLedgerList.innerHTML = '<div style="padding: 14px; text-align: center; color: #64748B; font-size: 0.84rem; background: #F8FAFC; border-radius: 10px; border: 1px dashed #CBD5E1;">No payments recorded yet. Select any date above to log cash/UPI received.</div>';
+                    return;
+                }
+
+                pmLedgerList.innerHTML = payments.map(p => {
+                    const dtLabel = p.paidAt
+                        ? new Date(Number(p.paidAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+                        : (p.paymentDate || 'Verified');
+                    const methodLabel = p.paymentMethod || 'CASH';
+                    const amtLabel = Number(p.amount || 0).toLocaleString('en-IN');
+                    const noteLine = p.notes || p.utr || '';
+                    return `
+                        <div class="pm-ledger-item" id="pm-ledger-row-${p.id}">
+                            <div style="min-width: 0;">
+                                <div class="pm-ledger-main">${dtLabel} • ${methodLabel} • ₹${amtLabel}</div>
+                                <div class="pm-ledger-meta">
+                                    <span class="pm-paid-badge">PAID</span>
+                                    ${noteLine ? `<span style="overflow-wrap: anywhere;">${noteLine}</span>` : ''}
+                                </div>
+                            </div>
+                            <button type="button" class="pm-delete-btn" onclick="deleteStaffPayment('${p.id}', '${subId}', ${Number(p.amount || 0)}, '${dtLabel}', '${p.paymentDate || ''}')" title="Undo / Delete Payment" aria-label="Delete payment">🗑️</button>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                pmLedgerList.innerHTML = '<div style="padding: 12px; color: #DC2626; font-size: 0.84rem;">Failed to load payment ledger.</div>';
+            }
+        }
+
+        window.deleteStaffPayment = async (payId, subId, amt, dtLabel, pDateStr = '') => {
+            const ok = await customConfirm('Delete Payment Record?', `Kya aap ${dtLabel} ka ₹${amt} payment record hatana chahte hain? Balance automatically recalculate ho jayega.`);
+            if (!ok) return;
+
+            const activeDate = (subDatePicker && subDatePicker.value) ? subDatePicker.value : todayStr;
+            const subObj = currentSubscribers.find(s => s.id === subId);
+            const prevSnapshot = subObj ? {
+                totalPaid: subObj.totalPaid,
+                pendingDue: subObj.pendingDue,
+                datePaidAmount: subObj.datePaidAmount
+            } : null;
+
+            // Optimistic UI remove & row update immediately
+            document.getElementById(`pm-ledger-row-${payId}`)?.remove();
+            if (subObj) {
+                const billed = Number(subObj.totalBilled || subObj.totalAmount || 0);
+                subObj.totalPaid = Math.max(0, Math.round((Number(subObj.totalPaid || 0) - Number(amt || 0)) * 100) / 100);
+                subObj.pendingDue = Math.max(0, Math.round((billed - subObj.totalPaid) * 100) / 100);
+                if (pDateStr && pDateStr === activeDate) {
+                    subObj.datePaidAmount = Math.max(0, Number(subObj.datePaidAmount || 0) - Number(amt || 0));
+                }
+                syncPmSummaryUi(subObj);
+                const rowEl = document.getElementById(`sub-row-${subId}`);
+                if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, activeDate);
+                updateSubscriberStats();
+            }
+            showStaffToast(`✓ ₹${amt} removed (${dtLabel})`);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/staff/subscribers/payments/${encodeURIComponent(payId)}?password=${encodeURIComponent(PIN)}`, {
+                    method: 'DELETE'
                 });
                 const data = await res.json();
                 if (data.success) {
-                    const subObj = currentSubscribers.find(s => s.id === subId);
                     if (subObj && data.summary) {
                         subObj.totalPaid = data.summary.totalPaid;
                         subObj.pendingDue = data.summary.pendingDue;
+                        syncPmSummaryUi(subObj);
                         const rowEl = document.getElementById(`sub-row-${subId}`);
-                        if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, subDatePicker.value || todayStr);
+                        if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, activeDate);
+                        updateSubscriberStats();
                     }
-                    await customAlert('Payment Recorded ✓', `₹${amt} payment ${customerName} ke Khata me jama ho gaya hai aur WhatsApp receipt bhej di gayi hai!`);
+                    queryClient.invalidateQueries('subs_');
+                    loadPaymentManagerLedger(subId);
                 } else {
-                    await customAlert('Error', data.error || 'Failed to record payment');
+                    if (subObj && prevSnapshot) Object.assign(subObj, prevSnapshot);
+                    renderSubscribers();
+                    await loadPaymentManagerLedger(subId);
+                    await customAlert('Error', data.error || 'Could not delete payment');
                 }
             } catch (e) {
-                await customAlert('Error', 'Network request failed');
+                if (subObj && prevSnapshot) Object.assign(subObj, prevSnapshot);
+                renderSubscribers();
+                await loadPaymentManagerLedger(subId);
+                await customAlert('Error', 'Network error deleting payment');
             }
+        };
+
+        if (pmForm) {
+            pmForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!activePaymentSubId) return;
+                const targetSubId = activePaymentSubId;
+                const amt = parseFloat(pmAmountInput ? pmAmountInput.value : '0');
+                const pDate = pmDateInput ? pmDateInput.value : todayStr;
+                const note = pmNoteInput ? pmNoteInput.value.trim() : '';
+                const sendWa = pmSendWaToggle ? (pmSendWaToggle.getAttribute('aria-checked') === 'true') : true;
+                const method = selectedPmMethod;
+
+                if (isNaN(amt) || amt <= 0) {
+                    return await customAlert('Invalid Amount', 'Kripya valid positive payment amount darj karein.');
+                }
+
+                const activeDate = (subDatePicker && subDatePicker.value) ? subDatePicker.value : todayStr;
+                const subObj = currentSubscribers.find(s => s.id === targetSubId);
+                const prevSnapshot = subObj ? {
+                    totalPaid: subObj.totalPaid,
+                    pendingDue: subObj.pendingDue,
+                    datePaidAmount: subObj.datePaidAmount
+                } : null;
+
+                // 0ms Instant Optimistic Update & Immediate Screen Back to Table
+                closePaymentManagerModal();
+                if (subObj) {
+                    const billed = Number(subObj.totalBilled || subObj.totalAmount || 0);
+                    subObj.totalPaid = Math.round((Number(subObj.totalPaid || 0) + amt) * 100) / 100;
+                    subObj.pendingDue = Math.max(0, Math.round((billed - subObj.totalPaid) * 100) / 100);
+                    if (pDate === activeDate) {
+                        subObj.datePaidAmount = Math.round((Number(subObj.datePaidAmount || 0) + amt) * 100) / 100;
+                    }
+                    queryClient.setQueryData('subs_' + activeDate, [...currentSubscribers]);
+                    const rowEl = document.getElementById(`sub-row-${subObj.id}`);
+                    if (rowEl) {
+                        rowEl.outerHTML = renderSubscriberRow(subObj, activeDate);
+                        const freshRow = document.getElementById(`sub-row-${subObj.id}`);
+                        if (freshRow) {
+                            freshRow.style.transition = 'background-color 0.4s ease';
+                            freshRow.style.backgroundColor = '#ECFDF5';
+                            setTimeout(() => { if (freshRow) freshRow.style.backgroundColor = ''; }, 1400);
+                        }
+                    } else {
+                        renderSubscribers();
+                    }
+                    updateSubscriberStats();
+                }
+
+                const dispDate = pDate ? new Date(`${pDate}T12:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Today';
+                showStaffToast(`✓ ₹${amt.toLocaleString('en-IN')} saved (${dispDate} • ${method})`);
+
+                try {
+                    const res = await fetch(API_BASE + '/api/staff/subscribers/record-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            password: PIN,
+                            subscriptionId: targetSubId,
+                            amount: amt,
+                            paymentDate: pDate,
+                            paymentMethod: method,
+                            notes: note || `Collected (${method})`,
+                            sendWhatsApp: sendWa
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        if (subObj && data.summary) {
+                            subObj.totalPaid = data.summary.totalPaid;
+                            subObj.pendingDue = data.summary.pendingDue;
+                            const rowEl = document.getElementById(`sub-row-${subObj.id}`);
+                            if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, activeDate);
+                            updateSubscriberStats();
+                        }
+                        queryClient.invalidateQueries('subs_');
+                        queryClient.setQueryData('subs_' + activeDate, [...currentSubscribers]);
+                    } else {
+                        if (subObj && prevSnapshot) {
+                            Object.assign(subObj, prevSnapshot);
+                            const rowEl = document.getElementById(`sub-row-${subObj.id}`);
+                            if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, activeDate);
+                            updateSubscriberStats();
+                        }
+                        await customAlert('Payment Not Saved', data.error || 'Failed to save payment on server.');
+                    }
+                } catch (err) {
+                    if (subObj && prevSnapshot) {
+                        Object.assign(subObj, prevSnapshot);
+                        const rowEl = document.getElementById(`sub-row-${subObj.id}`);
+                        if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, activeDate);
+                        updateSubscriberStats();
+                    }
+                    await customAlert('Network Error', 'Payment server tak nahi pahunch paya. Kripya dubara try karein.');
+                }
+            });
+        }
+
+        // Open Manage Payments Modal (supports any previous/today date)
+        window.openLogPaymentModal = async (subId, customerName, pendingDue) => {
+            activePaymentSubId = subId;
+            const subObj = currentSubscribers.find(s => s.id === subId) || {
+                id: subId, userName: customerName, totalBilled: pendingDue, totalPaid: 0, pendingDue
+            };
+            syncPmSummaryUi(subObj);
+
+            const activeDate = (subDatePicker && subDatePicker.value) ? subDatePicker.value : todayStr;
+            if (pmDateInput) pmDateInput.value = activeDate;
+            if (pmAmountInput) pmAmountInput.value = pendingDue > 0 ? pendingDue : '';
+            if (pmNoteInput) pmNoteInput.value = '';
+            setPmMethod('CASH');
+            if (pmSendWaToggle) pmSendWaToggle.setAttribute('aria-checked', 'true');
+
+            if (pmModal) pmModal.classList.add('active');
+            await loadPaymentManagerLedger(subId);
         };
 
         // Mark delivery status for a specific date (Undo, Skip, etc. with Optimistic In-Place Update)
@@ -3079,7 +4535,20 @@
                     })
                 });
                 const data = await res.json();
-                if (!data.success) {
+                if (data.success) {
+                    const subObj = currentSubscribers.find(s => s.id === subscriptionId);
+                    if (subObj && data.summary) {
+                        subObj.totalLitersDelivered = data.summary.totalLiters;
+                        subObj.totalBilled = data.summary.totalBilled;
+                        subObj.totalPaid = data.summary.totalPaid;
+                        subObj.pendingDue = data.summary.pendingDue;
+                        subObj.deliveredDays = data.summary.deliveredDays;
+                        const rowEl = document.getElementById(`sub-row-${subObj.id}`);
+                        if (rowEl) rowEl.outerHTML = renderSubscriberRow(subObj, subDatePicker.value || todayStr);
+                        updateSubscriberStats();
+                    }
+                    queryClient.invalidateQueries('subs_');
+                } else {
                     rollbackSubscriberRow(subscriptionId, previousState);
                     await customAlert("Error", data.error || "Failed to update delivery");
                 }
@@ -3182,7 +4651,8 @@
                     const dStr = `${y}-${m}-${dayVal}`;
 
                     const dayNum = i + 1;
-                    const dayName = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                    const dateTopStr = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                    const weekdayStr = d.toLocaleDateString('en-US', { weekday: 'short' });
 
                     const record = delMap[dStr];
                     const status = record ? record.status : 'PENDING';
@@ -3227,10 +4697,10 @@
 
                     html += `
                         <div class="day-cell ${cellClass}" onclick="toggleHistoryDayStatus('${sub.id}', '${dStr}', '${status}', '${(sub.userName || 'Subscriber').replace(/'/g, "\\'")}', '${sub.dailyQuantity || '1L'}', '${(sub.planName || '').replace(/'/g, "\\'")}')" title="${isToday ? 'TODAY - Click to change' : `Click to change status for ${dStr}`}">
-                            <div style="font-weight: 700; font-size: 0.88rem;">
-                                Day ${dayNum} ${isToday ? '<span style="background: #3B82F6; color: white; font-size: 0.6rem; padding: 1px 4px; border-radius: 4px; vertical-align: middle;">TODAY</span>' : ''}
+                            <div style="font-weight: 800; font-size: 0.96rem; letter-spacing: -0.02em; line-height: 1.15;">
+                                ${dateTopStr} ${isToday ? '<span style="background: #3B82F6; color: white; font-size: 0.56rem; padding: 1px 4px; border-radius: 4px; vertical-align: middle;">TODAY</span>' : ''}
                             </div>
-                            <div style="font-size: 0.7rem; opacity: 0.85; margin: 2px 0;">${dayName}</div>
+                            <div style="font-size: 0.64rem; font-weight: 600; opacity: 0.72; margin: 2px 0;">${weekdayStr} • Day ${dayNum}</div>
                             <div style="font-size: 0.72rem; margin-top: 3px; font-weight: 600;">${statusIcon} ${statusLabel}</div>
                             ${status === 'DELIVERED' && time ? `<div style="font-size: 0.65rem; opacity: 0.8; margin-top: 2px;">⏰ ${time}</div>` : ''}
                         </div>
@@ -3801,46 +5271,45 @@
             }
 
             feed.innerHTML = batches.map(b => `
-                <div class="card" style="padding: 16px; border-radius: 14px; display: flex; gap: 16px; flex-direction: column; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);">
-                    <div style="display: flex; gap: 16px; align-items: flex-start;">
+                <div class="card" style="padding: 16px; border-radius: 14px; display: flex; gap: 14px; flex-direction: column; background: #ffffff; border: 1px solid #E2E8F0;">
+                    <div style="display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;">
                         <!-- Thumbnail with YouTube Overlay (Clicking opens YouTube) -->
-                        <a href="${b.video_url}" target="_blank" rel="noopener noreferrer" style="position: relative; flex-shrink: 0; width: 140px; height: 95px; border-radius: 10px; overflow: hidden; display: block; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-                            <img src="${b.thumbnail_url || 'assets/cow_milk_plan.jpg'}" alt="${b.title}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
-                            <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;">
-                                <div style="background: #ff0000; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; box-shadow: 0 2px 8px rgba(0,0,0,0.4);">
+                        <a href="${b.video_url}" target="_blank" rel="noopener noreferrer" style="position: relative; flex-shrink: 0; width: 132px; height: 92px; border-radius: 10px; overflow: hidden; display: block; border: 1px solid #CBD5E1; box-shadow: 0 4px 12px rgba(15,23,42,0.08);">
+                            <img src="${b.thumbnail_url || 'assets/cow_milk_plan.jpg'}" alt="${b.title}" style="width: 100%; height: 100%; object-fit: cover;">
+                            <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center;">
+                                <div style="background: #ff0000; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0,0,0,0.4);">
                                     ▶
                                 </div>
                             </div>
-                            <span style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.8); color: #fff; font-size: 0.65rem; padding: 2px 5px; border-radius: 4px; font-weight: 700;">YouTube</span>
                         </a>
 
                         <!-- Details -->
-                        <div style="flex-grow: 1;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
-                                <span style="background: rgba(0, 102, 255, 0.18); color: #2979FF; border: 1px solid rgba(0, 102, 255, 0.4); padding: 3px 10px; border-radius: 20px; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.5px;">
+                        <div style="flex: 1; min-width: 180px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                                <span style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 3px 10px; border-radius: 20px; font-weight: 800; font-size: 0.76rem; letter-spacing: 0.4px;">
                                     🏷️ ${b.batch_no}
                                 </span>
-                                <span style="color: var(--text-light); font-size: 0.8rem;">
+                                <span style="color: #64748B; font-size: 0.78rem; font-weight: 600;">
                                     📅 ${b.preparation_date || 'Fresh Morning'}
                                 </span>
                             </div>
 
-                            <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-dark); line-height: 1.3;">
+                            <h4 style="margin: 0 0 4px; font-size: 1rem; color: #0F172A; line-height: 1.3;">
                                 ${b.title}
                             </h4>
-                            <p style="margin: 0 0 8px; font-size: 0.85rem; color: #00E676; font-weight: 600;">
+                            <p style="margin: 0 0 8px; font-size: 0.85rem; color: #059669; font-weight: 700;">
                                 🥛 ${b.product_name}
                             </p>
 
                             <!-- Purity Stats Pills -->
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.75rem;">
-                                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; color: #334155;">
+                                <span style="background: #F8FAFC; padding: 3px 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
                                     🧈 Fat: <strong>${b.fat_percentage || '4.8%'}</strong>
                                 </span>
-                                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                <span style="background: #F8FAFC; padding: 3px 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
                                     🧪 SNF: <strong>${b.snf_percentage || '8.9%'}</strong>
                                 </span>
-                                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                <span style="background: #F8FAFC; padding: 3px 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
                                     🏡 ${b.farm_location || 'Vedic Farm'}
                                 </span>
                             </div>
@@ -3848,16 +5317,16 @@
                     </div>
 
                     <!-- Actions Bar -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; margin-top: 2px;">
-                        <div style="display: flex; gap: 8px;">
-                            <a href="${b.video_url}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 6px 14px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #ff0000; border-color: #ff0000;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F1F5F9; padding-top: 12px; margin-top: 2px; flex-wrap: wrap; gap: 8px;">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="${b.video_url}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 8px 14px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #DC2626; border-color: #DC2626;">
                                 <span>▶</span> Watch on YouTube ↗
                             </a>
-                            <a href="trace.html?batch=${encodeURIComponent(b.batch_no)}" target="_blank" class="btn-login-outline" style="padding: 6px 12px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="trace.html?batch=${encodeURIComponent(b.batch_no)}" target="_blank" class="btn-login-outline" style="padding: 8px 12px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
                                 <span>🔍</span> View in Trace Page ↗
                             </a>
                         </div>
-                        <button onclick="deleteStaffBatch('${b.id}', '${b.batch_no}')" style="background: none; border: 1px solid rgba(255, 71, 87, 0.4); color: #ff4757; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;">
+                        <button onclick="deleteStaffBatch('${b.id}', '${b.batch_no}')" style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700;">
                             🗑️ Delete
                         </button>
                     </div>

@@ -176,11 +176,50 @@ async function runSchemaMigrations() {
             `ALTER TABLE "order" ADD COLUMN paymentMode TEXT DEFAULT 'COD'`,
             `ALTER TABLE "order" ADD COLUMN paymentStatus TEXT DEFAULT 'COD'`,
             `ALTER TABLE "order" ADD COLUMN zapOrderId TEXT`,
-            `ALTER TABLE "order" ADD COLUMN utr TEXT`
+            `ALTER TABLE "order" ADD COLUMN utr TEXT`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN userName TEXT`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN phoneNumber TEXT`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN planName TEXT`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN paymentDate TEXT`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN paymentSummary TEXT`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN pendingDueAfter REAL`,
+            `ALTER TABLE regular_bill_payments ADD COLUMN createdAt TEXT`
         ];
         for (const sql of alterQueries) {
             try { await db.execute(sql); } catch (_) {}
         }
+
+        // Safe backfill: populate readable fields on older regular_bill_payments rows
+        try {
+            const legacyPayRes = await db.execute(`
+                SELECT p.*, u.name as uName, u.phoneNumber as uPhone, s.planName as sPlan
+                FROM regular_bill_payments p
+                LEFT JOIN user u ON p.userId = u.id
+                LEFT JOIN user_subscriptions s ON p.subscriptionId = s.id
+                WHERE p.userName IS NULL OR p.paymentDate IS NULL OR p.paymentSummary IS NULL
+            `);
+            for (const row of legacyPayRes.rows || []) {
+                const pDate = row.paymentDate || toIstDateStr(row.paidAt || Date.now());
+                const dispDate = new Date(Number(row.paidAt || Date.now())).toLocaleDateString('en-IN', {
+                    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'
+                });
+                const cName = row.uName || 'Customer';
+                const pMethod = row.paymentMethod || 'CASH';
+                const summaryText = `${cName} paid ₹${row.amount} on ${dispDate} (${pMethod})`;
+                const createdStr = new Date(Number(row.paidAt || Date.now())).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+                await db.execute({
+                    sql: `UPDATE regular_bill_payments
+                          SET userName = COALESCE(userName, ?),
+                              phoneNumber = COALESCE(phoneNumber, ?),
+                              planName = COALESCE(planName, ?),
+                              paymentDate = COALESCE(paymentDate, ?),
+                              paymentSummary = COALESCE(paymentSummary, ?),
+                              createdAt = COALESCE(createdAt, ?)
+                          WHERE id = ?`,
+                    args: [cName, row.uPhone || '', row.sPlan || 'Daily Milk', pDate, summaryText, createdStr, row.id]
+                });
+            }
+        } catch (_) {}
 
         // Safe backfill: ensure older order rows have explicit COD / PAID paymentStatus
         try {
@@ -397,9 +436,89 @@ async function recalculateRegularSubscriptionTotals(subscriptionId) {
     };
 }
 
+// Helper: Delta-preserving DB update so manual DB edits to user_subscriptions.totalAmount / totalPaidAmount are never wiped
+async function applySubscriptionTotalsDelta(subscriptionId, { deltaBilled = 0, deltaPaid = 0 } = {}) {
+    const subRes = await db.execute({
+        sql: "SELECT id, billingMode, dailyQuantity, totalAmount, totalPaidAmount FROM user_subscriptions WHERE id = ? LIMIT 1",
+        args: [subscriptionId]
+    });
+    if (subRes.rows.length === 0) return null;
+    const sub = subRes.rows[0];
+    const billingMode = sub.billingMode || 'PREPAID_CYCLE';
+
+    const delRes = await db.execute({
+        sql: "SELECT status, quantityDelivered, litersDelivered FROM subscription_deliveries WHERE subscriptionId = ?",
+        args: [subscriptionId]
+    });
+
+    let deliveredDays = 0;
+    let totalLiters = 0;
+    for (const d of delRes.rows) {
+        if (String(d.status).toUpperCase() === 'DELIVERED') {
+            deliveredDays++;
+            const l = (d.litersDelivered !== null && d.litersDelivered !== undefined)
+                ? Number(d.litersDelivered)
+                : parseQuantityToLiters(d.quantityDelivered || sub.dailyQuantity || '1L');
+            totalLiters += l;
+        }
+    }
+    totalLiters = Math.round(totalLiters * 100) / 100;
+
+    const currentBilled = Number(sub.totalAmount || 0);
+    const currentPaid = Number(sub.totalPaidAmount || 0);
+
+    const nextBilled = billingMode === 'REGULAR_RUNNING'
+        ? Math.max(0, Math.round((currentBilled + Number(deltaBilled || 0)) * 100) / 100)
+        : Math.round(currentBilled * 100) / 100;
+    const nextPaid = Math.max(0, Math.round((currentPaid + Number(deltaPaid || 0)) * 100) / 100);
+
+    if (billingMode === 'REGULAR_RUNNING') {
+        await db.execute({
+            sql: "UPDATE user_subscriptions SET totalAmount = ?, totalPaidAmount = ? WHERE id = ?",
+            args: [nextBilled, nextPaid, subscriptionId]
+        });
+    } else {
+        await db.execute({
+            sql: "UPDATE user_subscriptions SET totalPaidAmount = ? WHERE id = ?",
+            args: [nextPaid, subscriptionId]
+        });
+    }
+
+    const pendingDue = Math.max(0, Math.round((nextBilled - nextPaid) * 100) / 100);
+    return {
+        billingMode,
+        deliveredDays,
+        totalLiters,
+        totalBilled: nextBilled,
+        totalPaid: nextPaid,
+        pendingDue
+    };
+}
+
+function toIstDateStr(ms) {
+    try {
+        return new Date(Number(ms)).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    } catch (_) {
+        return new Date().toISOString().split('T')[0];
+    }
+}
+
+function resolvePaymentTimestamp(paidAt, paymentDate) {
+    const numPaidAt = Number(paidAt);
+    if (!isNaN(numPaidAt) && numPaidAt > 0) return numPaidAt;
+    if (paymentDate && /^\d{4}-\d{2}-\d{2}$/.test(String(paymentDate).trim())) {
+        const cleanDate = String(paymentDate).trim();
+        if (cleanDate === toIstDateStr(Date.now())) return Date.now();
+        const parsed = new Date(`${cleanDate}T12:00:00+05:30`).getTime();
+        if (!isNaN(parsed)) return parsed;
+    }
+    return Date.now();
+}
+
 // Helper: Credit payment to regular_bill_payments idempotently & send customer + owner WhatsApp receipt
-async function creditRegularBillPayment({ subscriptionId, amount, paymentMethod = 'ZAPUPI', txnId = '', utr = '', notes = '', customerPhoneOverride = '', customerNameOverride = '' }) {
+async function creditRegularBillPayment({ subscriptionId, amount, paymentMethod = 'ZAPUPI', txnId = '', utr = '', notes = '', customerPhoneOverride = '', customerNameOverride = '', paidAt = null, paymentDate = '', sendWhatsApp = true }) {
     if (!subscriptionId || !amount || Number(amount) <= 0) return { credited: false };
+    await ensureDbReady();
 
     if (txnId) {
         const existingPay = await db.execute({
@@ -423,41 +542,64 @@ async function creditRegularBillPayment({ subscriptionId, amount, paymentMethod 
     const sub = subRes.rows[0];
     const payId = 'rpay_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6);
     const paidAmt = Math.round(Number(amount) * 100) / 100;
-
-    await db.execute({
-        sql: `INSERT INTO regular_bill_payments (id, subscriptionId, userId, amount, paymentMethod, txnId, utr, status, notes, paidAt)
-              VALUES (?, ?, ?, ?, ?, ?, ?, 'SUCCESS', ?, ?)`,
-        args: [payId, subscriptionId, sub.userId, paidAmt, paymentMethod, txnId || null, utr || null, notes || null, Date.now()]
-    });
-
-    // If it's a prepaid/pay-later 30-day cycle plan and full amount is paid, also mark paymentStatus PREPAID
-    if ((sub.billingMode || 'PREPAID_CYCLE') !== 'REGULAR_RUNNING') {
-        const statsCheck = await recalculateRegularSubscriptionTotals(subscriptionId);
-        if (statsCheck && statsCheck.pendingDue <= 0) {
-            await db.execute({
-                sql: "UPDATE user_subscriptions SET paymentStatus = 'PREPAID' WHERE id = ?",
-                args: [subscriptionId]
-            });
-        }
-    }
-
-    const summary = await recalculateRegularSubscriptionTotals(subscriptionId);
+    const resolvedPaidAt = resolvePaymentTimestamp(paidAt, paymentDate);
+    const resolvedPayDate = toIstDateStr(resolvedPaidAt);
     const customerName = customerNameOverride || sub.userName || 'Valued Customer';
     const customerPhone = customerPhoneOverride || sub.userPhone || '';
-    const timeStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const planLabel = sub.planName || 'Daily Milk';
+    const dispDate = new Date(resolvedPaidAt).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Kolkata'
+    });
+    const paymentSummary = `${customerName} paid ₹${paidAmt} on ${dispDate} (${paymentMethod})`;
+    const createdAtStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
-    if (customerPhone) {
+    await db.execute({
+        sql: `INSERT INTO regular_bill_payments (id, subscriptionId, userId, userName, phoneNumber, planName, paymentDate, paymentSummary, amount, paymentMethod, txnId, utr, status, notes, paidAt, createdAt)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SUCCESS', ?, ?, ?)`,
+        args: [payId, subscriptionId, sub.userId, customerName, customerPhone, planLabel, resolvedPayDate, paymentSummary, paidAmt, paymentMethod, txnId || null, utr || null, notes || null, resolvedPaidAt, createdAtStr]
+    });
+
+    const summary = await applySubscriptionTotalsDelta(subscriptionId, { deltaPaid: paidAmt });
+    if (summary && (sub.billingMode || 'PREPAID_CYCLE') !== 'REGULAR_RUNNING' && summary.pendingDue <= 0) {
+        await db.execute({
+            sql: "UPDATE user_subscriptions SET paymentStatus = 'PREPAID' WHERE id = ?",
+            args: [subscriptionId]
+        });
+    }
+    if (summary) {
+        try {
+            await db.execute({
+                sql: "UPDATE regular_bill_payments SET pendingDueAfter = ? WHERE id = ?",
+                args: [summary.pendingDue, payId]
+            });
+        } catch (_) {}
+    }
+
+    const timeStr = new Date(resolvedPaidAt).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
+
+    if (customerPhone && sendWhatsApp !== false) {
         const custMsg =
             `✅ *Milkman Dairy: Bill Payment Received!* 💳\n\n` +
             `Namaste *${customerName}*,\n` +
             `Aapke *${sub.planName || 'Regular Milk Bill'}* ke liye *₹${paidAmt}* ka payment successfully receive ho gaya hai!\n\n` +
+            `📅 *Payment Date:* ${timeStr}\n` +
             `🧾 *Method:* ${paymentMethod}\n` +
             (utr ? `🔢 *UTR / Ref No:* ${utr}\n` : '') +
             (txnId ? `💳 *Txn ID:* #${txnId}\n` : '') +
             `📊 *Total Billed So Far:* ₹${summary ? summary.totalBilled : paidAmt}\n` +
             `💚 *Total Paid So Far:* ₹${summary ? summary.totalPaid : paidAmt}\n` +
-            `💰 *Remaining Due Balance:* ₹${summary ? summary.pendingDue : 0}\n` +
-            `📅 *Time:* ${timeStr}\n\n` +
+            `💰 *Remaining Due Balance:* ₹${summary ? summary.pendingDue : 0}\n\n` +
             `Apna live Milk Khata & Passbook yahan dekhein:\nhttps://milkmandairy.site/subscription.html\n\n` +
             `Thank you for trusting Milkman Dairy! 🥛🙏`;
 
@@ -466,20 +608,22 @@ async function creditRegularBillPayment({ subscriptionId, amount, paymentMethod 
         );
     }
 
-    const ownerMsg =
-        `💰 *Milkman Admin: Regular Bill Payment Jama Hua!*\n\n` +
-        `👤 *Customer:* ${customerName} (${customerPhone || 'N/A'})\n` +
-        `📋 *Plan:* ${sub.planName}\n` +
-        `💵 *Amount Paid:* ₹${paidAmt} (${paymentMethod})\n` +
-        (utr ? `🔢 *UTR:* ${utr}\n` : '') +
-        `📊 *Updated Balance Due:* ₹${summary ? summary.pendingDue : 0}\n` +
-        `🕒 *Time:* ${timeStr}`;
+    if (sendWhatsApp !== false) {
+        const ownerMsg =
+            `💰 *Milkman Admin: Regular Bill Payment Jama Hua!*\n\n` +
+            `👤 *Customer:* ${customerName} (${customerPhone || 'N/A'})\n` +
+            `📋 *Plan:* ${sub.planName}\n` +
+            `💵 *Amount Paid:* ₹${paidAmt} (${paymentMethod})\n` +
+            (utr ? `🔢 *UTR:* ${utr}\n` : '') +
+            `📊 *Updated Balance Due:* ₹${summary ? summary.pendingDue : 0}\n` +
+            `🕒 *Payment Date:* ${timeStr}`;
 
-    sendOwnerAlert(ownerMsg).catch(err =>
-        console.error("Error sending bill payment alert to owner:", err)
-    );
+        sendOwnerAlert(ownerMsg).catch(err =>
+            console.error("Error sending bill payment alert to owner:", err)
+        );
+    }
 
-    return { credited: true, payId, summary };
+    return { credited: true, payId, paidAt: resolvedPaidAt, paymentDate: resolvedPayDate, summary };
 }
 
 app.post("/api/custom/update-player-id", async (req, res) => {
@@ -1764,9 +1908,9 @@ app.get("/api/subscription/my-status", async (req, res) => {
 
             const deliveredCount = deliveries.filter(d => d.status === 'DELIVERED').length;
             const remainingDays = Math.max(0, (sub.totalDays || 30) - deliveredCount);
-            const totalBilled = billingMode === 'REGULAR_RUNNING' ? computedBilled : Number(sub.totalAmount || 0);
-            const paidFromLedger = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-            const totalPaid = Math.round(Math.max(Number(sub.totalPaidAmount || 0), paidFromLedger) * 100) / 100;
+            // Always load stored bill & paid totals directly from user_subscriptions DB columns
+            const totalBilled = Math.round(Number(sub.totalAmount || 0) * 100) / 100;
+            const totalPaid = Math.round(Number(sub.totalPaidAmount || 0) * 100) / 100;
             const pendingDue = Math.max(0, Math.round((totalBilled - totalPaid) * 100) / 100);
             const defaultLitersPerDay = parseQuantityToLiters(sub.dailyQuantity || '1L');
             const oneDayCost = Math.round(defaultLitersPerDay * rate * 100) / 100;
@@ -1800,6 +1944,7 @@ app.get("/api/subscription/my-status", async (req, res) => {
             };
         });
 
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
         res.json({
             success: true,
             hasSubscription: true,
@@ -2061,6 +2206,7 @@ app.post("/api/subscription/regular/enroll", async (req, res) => {
 app.get("/api/staff/subscribers", async (req, res) => {
     try {
         if (req.query.password !== "52345234") return res.status(401).json({ error: "Unauthorized" });
+        await ensureDbReady();
 
         const date = req.query.date || new Date().toISOString().split('T')[0];
 
@@ -2088,7 +2234,7 @@ app.get("/api/staff/subscribers", async (req, res) => {
         let payRows = [];
         try {
             const payRes = await db.execute({
-                sql: `SELECT subscriptionId, amount FROM regular_bill_payments WHERE subscriptionId IN (${placeholders}) AND status = 'SUCCESS'`,
+                sql: `SELECT id, subscriptionId, amount, paymentMethod, paymentDate, paidAt FROM regular_bill_payments WHERE subscriptionId IN (${placeholders}) AND status = 'SUCCESS'`,
                 args: subIds
             });
             payRows = payRes.rows || [];
@@ -2101,8 +2247,16 @@ app.get("/api/staff/subscribers", async (req, res) => {
         }
 
         const payMap = new Map();
+        const datePaidMap = new Map();
+        const payCountMap = new Map();
         for (const p of payRows) {
-            payMap.set(p.subscriptionId, (payMap.get(p.subscriptionId) || 0) + Number(p.amount || 0));
+            const amt = Number(p.amount || 0);
+            payMap.set(p.subscriptionId, (payMap.get(p.subscriptionId) || 0) + amt);
+            payCountMap.set(p.subscriptionId, (payCountMap.get(p.subscriptionId) || 0) + 1);
+            const pDate = p.paymentDate || (p.paidAt ? toIstDateStr(p.paidAt) : '');
+            if (pDate === date) {
+                datePaidMap.set(p.subscriptionId, (datePaidMap.get(p.subscriptionId) || 0) + amt);
+            }
         }
 
         const results = subsRes.rows.map(sub => {
@@ -2131,9 +2285,11 @@ app.get("/api/staff/subscribers", async (req, res) => {
 
             const remainingDays = Math.max(0, (sub.totalDays || 30) - deliveredCount);
             const dateRecord = deliveries.find(d => d.deliveryDate === date);
-            const totalBilled = billingMode === 'REGULAR_RUNNING' ? computedBilled : Number(sub.totalAmount || 0);
-            const totalPaid = Math.round(Math.max(Number(sub.totalPaidAmount || 0), payMap.get(sub.id) || 0) * 100) / 100;
+            // Always load stored bill & paid totals directly from user_subscriptions DB columns
+            const totalBilled = Math.round(Number(sub.totalAmount || 0) * 100) / 100;
+            const totalPaid = Math.round(Number(sub.totalPaidAmount || 0) * 100) / 100;
             const pendingDue = Math.max(0, Math.round((totalBilled - totalPaid) * 100) / 100);
+            const datePaidAmount = Math.round((datePaidMap.get(sub.id) || 0) * 100) / 100;
 
             return {
                 ...sub,
@@ -2143,6 +2299,8 @@ app.get("/api/staff/subscribers", async (req, res) => {
                 totalBilled,
                 totalPaid,
                 pendingDue,
+                datePaidAmount,
+                paymentsCount: payCountMap.get(sub.id) || 0,
                 deliveredDays: deliveredCount,
                 remainingDays: remainingDays,
                 dateStatus: dateRecord ? dateRecord.status : 'PENDING',
@@ -2151,6 +2309,7 @@ app.get("/api/staff/subscribers", async (req, res) => {
             };
         });
 
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
         res.json({ success: true, subscribers: results, date });
     } catch (e) {
         console.error("Staff subscribers fetch error:", e);
@@ -2299,10 +2458,10 @@ app.post("/api/staff/subscribers/update-rate", async (req, res) => {
     }
 });
 
-// 5c. Staff API: Log Cash / Manual Payment Received for Subscription
+// 5c. Staff API: Log Cash / Manual Payment Received for Subscription (Supports Any Previous Date)
 app.post("/api/staff/subscribers/record-payment", async (req, res) => {
     try {
-        const { password, subscriptionId, amount, paymentMethod, utr, notes } = req.body;
+        const { password, subscriptionId, amount, paymentMethod, utr, notes, paymentDate, paidAt, sendWhatsApp } = req.body;
         if (password !== "52345234") return res.status(401).json({ error: "Unauthorized" });
         const amt = Number(amount);
         if (!subscriptionId || isNaN(amt) || amt <= 0) {
@@ -2313,19 +2472,103 @@ app.post("/api/staff/subscribers/record-payment", async (req, res) => {
             subscriptionId,
             amount: amt,
             paymentMethod: paymentMethod || 'CASH',
-            txnId: 'STAFF_' + Date.now().toString(36),
+            txnId: 'STAFF_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 5),
             utr: utr || '',
-            notes: notes || 'Logged by Staff'
+            notes: notes || 'Logged by Staff',
+            paidAt,
+            paymentDate,
+            sendWhatsApp: sendWhatsApp !== false
         });
 
         if (!result.credited) {
             return res.status(400).json({ error: result.error || "Could not log payment" });
         }
 
-        res.json({ success: true, payId: result.payId, summary: result.summary });
+        res.json({
+            success: true,
+            payId: result.payId,
+            paidAt: result.paidAt,
+            paymentDate: result.paymentDate,
+            summary: result.summary
+        });
     } catch (e) {
         console.error("Record payment error:", e);
         res.status(500).json({ error: "Failed to record payment" });
+    }
+});
+
+// 5d. Staff API: Get Payment History Ledger for a Subscription (or by Date)
+app.get("/api/staff/subscribers/payments", async (req, res) => {
+    try {
+        if (req.query.password !== "52345234") return res.status(401).json({ error: "Unauthorized" });
+        const { subscriptionId, date } = req.query;
+
+        let rows = [];
+        if (subscriptionId) {
+            const payRes = await db.execute({
+                sql: `SELECT * FROM regular_bill_payments WHERE subscriptionId = ? AND status = 'SUCCESS' ORDER BY paidAt DESC`,
+                args: [subscriptionId]
+            });
+            rows = payRes.rows || [];
+        } else {
+            const payRes = await db.execute(`
+                SELECT p.*, u.name as userName, u.phoneNumber, s.planName
+                FROM regular_bill_payments p
+                LEFT JOIN user_subscriptions s ON p.subscriptionId = s.id
+                LEFT JOIN user u ON p.userId = u.id
+                WHERE p.status = 'SUCCESS'
+                ORDER BY p.paidAt DESC
+                LIMIT 200
+            `);
+            rows = payRes.rows || [];
+        }
+
+        const formatted = rows
+            .map(p => ({ ...p, paymentDate: p.paymentDate || (p.paidAt ? toIstDateStr(p.paidAt) : '') }))
+            .filter(p => !date || p.paymentDate === date);
+
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.json({ success: true, payments: formatted });
+    } catch (e) {
+        console.error("Staff payments fetch error:", e);
+        res.status(500).json({ error: "Failed to fetch payments" });
+    }
+});
+
+// 5e. Staff API: Delete / Undo a Logged Payment Record & Recalculate Totals
+app.delete("/api/staff/subscribers/payments/:payId", async (req, res) => {
+    try {
+        const password = req.query.password || req.body?.password;
+        if (password !== "52345234") return res.status(401).json({ error: "Unauthorized" });
+        const { payId } = req.params;
+        if (!payId) return res.status(400).json({ error: "Payment ID required" });
+
+        const existing = await db.execute({
+            sql: "SELECT * FROM regular_bill_payments WHERE id = ? LIMIT 1",
+            args: [payId]
+        });
+        if (existing.rows.length === 0) {
+            return res.status(404).json({ error: "Payment record not found" });
+        }
+
+        const payRow = existing.rows[0];
+        await db.execute({
+            sql: "DELETE FROM regular_bill_payments WHERE id = ?",
+            args: [payId]
+        });
+
+        const summary = await applySubscriptionTotalsDelta(payRow.subscriptionId, { deltaPaid: -Number(payRow.amount || 0) });
+        if (summary && summary.billingMode !== 'REGULAR_RUNNING' && summary.pendingDue > 0) {
+            await db.execute({
+                sql: "UPDATE user_subscriptions SET paymentStatus = 'PENDING_AT_DOORSTEP' WHERE id = ? AND paymentStatus = 'PREPAID'",
+                args: [payRow.subscriptionId]
+            });
+        }
+
+        res.json({ success: true, deletedId: payId, subscriptionId: payRow.subscriptionId, summary });
+    } catch (e) {
+        console.error("Delete payment error:", e);
+        res.status(500).json({ error: "Failed to delete payment" });
     }
 });
 
@@ -2361,9 +2604,18 @@ app.post("/api/staff/delivery/mark", async (req, res) => {
         const dayAmount = normStatus === 'DELIVERED' ? Math.round(numericLiters * appliedRate * 100) / 100 : 0;
 
         const existRes = await db.execute({
-            sql: "SELECT id FROM subscription_deliveries WHERE subscriptionId = ? AND deliveryDate = ?",
+            sql: "SELECT id, status, dayAmount, litersDelivered, rateApplied FROM subscription_deliveries WHERE subscriptionId = ? AND deliveryDate = ?",
             args: [subscriptionId, deliveryDate]
         });
+
+        let oldDayAmount = 0;
+        if (existRes.rows.length > 0 && String(existRes.rows[0].status || '').toUpperCase() === 'DELIVERED') {
+            const prev = existRes.rows[0];
+            oldDayAmount = (prev.dayAmount !== null && prev.dayAmount !== undefined)
+                ? Number(prev.dayAmount)
+                : Math.round((Number(prev.litersDelivered) || parseQuantityToLiters(subRow.dailyQuantity || '1L')) * (Number(prev.rateApplied) || Number(subRow.ratePerUnit) || 56) * 100) / 100;
+        }
+        const deltaBilled = Math.round((dayAmount - oldDayAmount) * 100) / 100;
 
         if (existRes.rows.length > 0) {
             await db.execute({
@@ -2383,8 +2635,8 @@ app.post("/api/staff/delivery/mark", async (req, res) => {
             });
         }
 
-        // Recalculate totals accurately from ledger rows
-        const summary = await recalculateRegularSubscriptionTotals(subscriptionId);
+        // Calculate delta & store updated bill in user_subscriptions DB (preserving manual DB edits)
+        const summary = await applySubscriptionTotalsDelta(subscriptionId, { deltaBilled });
 
         // Send WhatsApp Notification to Customer Phone on Delivery (if verified >= 10 digits)
         const cleanDeliveryPhone = String(subRow.userPhone || '').replace(/\D/g, '');
